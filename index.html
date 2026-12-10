@@ -237,6 +237,43 @@ html.rot body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-ori
 .home{background:#fff;color:#1e40af;border:0;border-radius:10px;padding:8px 12px;font-size:16px;font-weight:700;white-space:nowrap}
 #eeList{max-height:calc(100dvh - 470px);overflow-y:auto;padding-right:4px;margin-bottom:6px}
 .stu.sel{outline:3px solid #1e40af;background:#dbeafe}
+.eff-row{display:flex;gap:6px;align-items:stretch;margin-bottom:6px}
+.eff{flex:0 0 auto;border:0;border-radius:10px;background:#fff;color:#1e40af;font-weight:700;font-size:13px;padding:0 9px;white-space:nowrap}
+.eff-tout{background:#1e40af;color:#fff}
+.foot{flex:0 0 auto;text-align:center;font-size:13px;color:#fff;background:#1e3a8a;padding:6px 10px;line-height:1.35}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal[hidden]{display:none}
+.modal-box{background:#fff;color:#1e3a8a;border-radius:16px;padding:18px;max-width:420px;width:100%}
+.modal-box h3{margin:0 0 8px;font-size:21px}
+.modal-box p{font-size:17px;margin:0 0 6px}
+.modal-box .btn{margin-top:8px}
+.modal-box .btn.w{background:#fff;color:#1e40af;border:1px solid #93c5fd}
+
+/* Barres de recherche : contour bien visible et loupe */
+input[type=search]{
+  border:2px solid #1e40af !important;
+  border-radius:12px;
+  background-color:#fff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e40af' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cline x1='16.5' y1='16.5' x2='21' y2='21'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:12px center;
+  background-size:20px 20px;
+  padding-left:42px;
+  box-shadow:0 0 0 3px rgba(255,255,255,.35);
+}
+input[type=search]:focus{outline:none;box-shadow:0 0 0 4px #93c5fd}
+.tiles .tile:not(.big){flex-direction:row;align-items:center;gap:8px;min-height:0;padding:8px 10px;border-radius:14px}
+.tiles .tile:not(.big) .ico{width:32px;height:32px;font-size:18px;border-radius:10px;flex:0 0 auto}
+.tiles .tile:not(.big) b{font-size:14px;line-height:1.15}
+.tiles .tile:not(.big) small{display:none}
+.back{display:block;width:100%;text-align:center;background:#fdba74 !important;color:#7c2d12 !important;border:2px solid #fb923c !important;border-radius:12px;font-size:18px;font-weight:800;text-transform:uppercase;padding:11px 16px !important;margin:0 0 10px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+section.v>.back:last-child{margin:14px 0 0}
+body.open .hbtns .home:not(#rotBtn){display:none}
+body.open:not(.inphotos) nav{display:none}
+.a4{position:relative;width:100%;max-width:340px;aspect-ratio:210/297;background:#9b9b9b;margin:6px auto 14px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.a4 img{position:absolute;object-fit:cover;background:#e5e7eb}
+.a4wrap{text-align:center}
+.stu:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -275,6 +312,10 @@ html.rot body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-ori
         <span class="ico">📤</span>
         <div><b>Exporter</b><small>Classe ou liste</small></div>
       </button>
+      <button class="tile" onclick="go('prt')">
+        <span class="ico">🖨️</span>
+        <div><b>IMPRIMER LES PP</b><small>Planches A4 en PDF</small></div>
+      </button>
     </div>
 
     <h3 class="sec">Mes classes</h3>
@@ -298,6 +339,7 @@ html.rot body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-ori
         <label>Icône du raccourci (photo, 30 Ko maximum)</label>
         <input type="file" id="fIcon" accept="image/*" onchange="setIcon(this.files[0]); this.value=''" style="margin-bottom:8px">
         <button class="btn w" onclick="resetIcon()">Icône par défaut</button>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="enhChk" onchange="setEnh(this.checked)" style="width:auto"> Photos plus nettes et plus claires : activé automatiquement dès la connexion Internet</label>
         <button class="btn w" onclick="resetAll()">Vider la liste des élèves</button>
       </div>
     </details>
@@ -316,6 +358,7 @@ html.rot body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-ori
         <div><b>Importer une liste</b><small>Fichier Excel ou CSV</small></div>
       </button>
     </div>
+    <button class="back" onclick="go('list')">← Retour</button>
   </section>
 
   <section id="v-ins" class="v">
@@ -328,6 +371,7 @@ html.rot body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-ori
       <select id="insCls"></select>
       <button class="btn s" onclick="addStudent()">➕ Inscrire l'élève</button>
     </div>
+    <button class="back" onclick="go('menuIns')">← Retour</button>
   </section>
 
   <section id="v-imp" class="v">
@@ -338,6 +382,7 @@ html.rot body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-ori
       <select id="impCls" style="margin-bottom:8px"></select>
       <button class="btn" onclick="pickImport()">📥 Importer le fichier (Excel ou CSV)</button>
     </div>
+    <button class="back" onclick="go('menuIns')">← Retour</button>
   </section>
 
   <section id="v-menuExp" class="v">
@@ -353,6 +398,7 @@ html.rot body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-ori
         <div><b>Exporter la liste</b><small>Matricule, nom, prénom</small></div>
       </button>
     </div>
+    <button class="back" onclick="go('list')">← Retour</button>
   </section>
 
   <section id="v-expPh" class="v">
@@ -372,6 +418,7 @@ html.rot body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-ori
         <div><b>Exporter un élève</b><small>Sa photo taillée</small></div>
       </button>
     </div>
+    <button class="back" onclick="go('menuExp')">← Retour</button>
   </section>
 
   <section id="v-expProm" class="v">
@@ -383,6 +430,7 @@ html.rot body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-ori
       <p class="muted" id="epInfo"></p>
       <button class="btn g" onclick="exportPromZip()">📦 EXPORTER</button>
     </div>
+    <button class="back" onclick="go('expPh')">← Retour</button>
   </section>
 
   <section id="v-expEl" class="v">
@@ -399,6 +447,7 @@ html.rot body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-ori
       <p class="muted" id="eeInfo"></p>
       <button class="btn g" onclick="exportEleve()">🖼️ EXPORTER</button>
     </div>
+    <button class="back" onclick="go('expPh')">← Retour</button>
   </section>
 
   <section id="v-expCls" class="v">
@@ -412,11 +461,19 @@ html.rot body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-ori
       <p class="muted" id="expInfo"></p>
       <button class="btn g" onclick="exportClassZip()">📦 EXPORTER</button>
     </div>
+    <button class="back" onclick="go('expPh')">← Retour</button>
   </section>
 
   <section id="v-prom" class="v">
     <button class="back" onclick="go('list')">← Retour</button>
     <h2 class="ttl">Créer promotion / classe</h2>
+    <div class="card" id="etabCard">
+      <label>Établissement (école)</label>
+      <div class="row"><input type="text" id="newEtab" placeholder="Nom de l'école ou de l'établissement"><button class="btn s" onclick="createEtab()" style="margin:0;flex:0 0 auto;width:auto;padding:12px 16px">Créer</button></div>
+      <p class="muted" id="etabInfo"></p>
+      <button class="btn s" id="etabEdit" onclick="modifierEtab()">✏️ Modifier l'établissement</button>
+      <button class="btn w" id="etabDel" onclick="supprimerEtab()">🗑 Supprimer l'établissement</button>
+    </div>
     <div class="card">
       <label>1. Nouvelle promotion (facultatif si elle existe déjà)</label>
       <input type="text" id="newProm" placeholder="Ex. PROM 2026" style="margin-bottom:8px">
@@ -428,18 +485,47 @@ html.rot body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-ori
     </div>
     <h3 class="sec">Promotions et classes</h3>
     <div id="promList"></div>
+    <button class="back" onclick="go('list')">← Retour</button>
+  </section>
+
+  <section id="v-prt" class="v">
+    <button class="back" onclick="go('list')">← Retour</button>
+    <h2 class="ttl">Imprimer les PP</h2>
+    <div class="card">
+      <label>École</label>
+      <select id="pEtab" style="margin-bottom:8px"></select>
+      <label>Promotion</label>
+      <select id="pProm" onchange="drawPrt()" style="margin-bottom:8px"></select>
+      <label>Classe</label>
+      <select id="pCls" onchange="drawPrt()" style="margin-bottom:8px"></select>
+      <div class="row">
+        <button class="btn s" onclick="prtAll()">☑ Tout cocher</button>
+        <button class="btn w" onclick="prtNone()">☐ Tout décocher</button>
+      </div>
+    </div>
+    <div id="prtList"></div>
+    <h3 class="sec">Planches A4</h3>
+    <p class="muted" id="prtInfo"></p>
+    <div id="prtPages"></div>
+    <button class="btn g" onclick="prtPdf()">📄 TÉLÉCHARGER EN PDF</button>
+    <button class="back" onclick="go('list')">← Retour</button>
   </section>
 
   <section id="v-faire" class="v">
     <button class="back" onclick="go('list')">← Retour</button>
     <h2 class="ttl">Faire photo</h2>
     <div class="card">
+      <label>École</label>
+      <select id="fEtab" style="margin-bottom:8px"></select>
       <label>Promotion</label>
       <select id="fProm" onchange="renderFaire()" style="margin-bottom:8px"></select>
       <label>Classe</label>
       <select id="fClsF" onchange="renderFaire()" style="margin-bottom:8px"></select>
+      <label>Rechercher un élève de cette classe</label>
+      <input type="search" id="fSearch" placeholder="Nom, prénom ou matricule…" oninput="renderFaire()">
     </div>
     <div id="faireList"></div>
+    <button class="back" onclick="go('list')">← Retour</button>
   </section>
 
   <section id="v-card" class="v">
@@ -447,10 +533,11 @@ html.rot body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-ori
     <div class="card ident" id="ident"></div>
     <button class="btn" id="bOpen" onclick="openCam()">📷 Ouvrir la caméra</button>
     <button class="btn s" onclick="openGal()">🖼️ Choisir une photo du stockage</button>
+    <button class="back" onclick="go(faireMode ? 'faire' : 'list')">← Retour</button>
   </section>
 
   <section id="v-edit" class="v">
-    <button class="back" onclick="go('card')">← Annuler</button>
+    <button class="back" onclick="go('card')">← Retour</button>
     <p class="ident" style="margin:0 0 8px"><b id="eName"></b></p>
     <div class="stage" id="stage"><img id="pic" alt=""><div id="frame"></div>
       <svg id="grid" viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2">
@@ -464,6 +551,7 @@ html.rot body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-ori
       </svg></div>
     <button class="btn s" id="gridBtn" onclick="toggleGrid()" style="margin:6px 0 0;padding:8px">▦ Masquer la grille</button>
     <p class="muted" id="faceMsg" style="margin:6px 0 0"></p>
+    <p class="muted" id="enhMsg" style="margin:2px 0 0"></p>
     <div class="ctl">
       <button onclick="zoomC(1/1.15)" aria-label="Dézoomer">－</button>
       <button onclick="zoomC(1.15)" aria-label="Zoomer">＋</button>
@@ -476,23 +564,74 @@ html.rot body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-ori
     <p class="muted" style="margin-top:8px">Cadrez la tête : visage centré, cou et épaules visibles. Faites glisser ou pincez l'image pour ajuster.</p>
     <button class="btn w" onclick="$('#fCam').click()">Reprendre la photo</button>
     <button class="btn w" onclick="$('#fGal').click()">🖼️ Choisir dans le stockage</button>
+    <button class="back" onclick="go('card')">← Retour</button>
   </section>
 
   <section id="v-photos" class="v">
+    <button class="back" onclick="go('list')">← Retour</button>
     <button class="btn s" onclick="chooseFolder()" style="margin-top:0">📁 Choisir le dossier PHOTOS SCOLAIRES</button>
+    <div class="card" id="corPanel">
+      <label>Promotion</label>
+      <select id="corProm" onchange="renderCor()" style="margin-bottom:8px"></select>
+      <label>Classe</label>
+      <select id="corCls" onchange="corSel.clear();renderCor()" style="margin-bottom:8px"></select>
+      <label>Élèves (touchez un nom pour le cocher)</label>
+      <div id="corList"></div>
+      <button class="btn g" onclick="corrigerClasse()">✨ CORRIGER NETTETÉ : toute la classe, d'un seul coup</button>
+      <button class="btn s" onclick="corrigerSelection()">✨ CORRIGER NETTETÉ : les élèves cochés, d'un seul coup</button>
+    </div>
     <p class="muted" id="pInfo"></p>
+    <div class="card" id="impPanel" hidden>
+      <label>Promotion</label>
+      <select id="ipProm" onchange="ipSel=null;renderImpPhoto()" style="margin-bottom:8px"></select>
+      <label>Classe</label>
+      <select id="ipCls" onchange="ipSel=null;renderImpPhoto()" style="margin-bottom:8px"></select>
+      <label>Élève (touchez son nom)</label>
+      <div id="ipList"></div>
+      <p class="muted" id="ipInfo"></p>
+      <button class="btn g" onclick="importerPhotoEleve()">📥 IMPORTER LA PHOTO (mémoire interne ou carte SD)</button>
+    </div>
+    <div class="card" id="expOrigPanel" hidden>
+      <label>Quoi exporter</label>
+      <select id="eoScope" onchange="renderExpOrig()" style="margin-bottom:8px">
+        <option value="ecole">Toute l'école</option>
+        <option value="promo">Une promotion</option>
+        <option value="classe">Une classe</option>
+        <option value="eleve">Un élève</option>
+      </select>
+      <div id="eoPromBox"><label>Promotion</label><select id="eoProm" onchange="renderExpOrig()" style="margin-bottom:8px"></select></div>
+      <div id="eoClsBox"><label>Classe</label><select id="eoCls" onchange="renderExpOrig()" style="margin-bottom:8px"></select></div>
+      <div id="eoElBox"><label>Élève</label><select id="eoEl" onchange="renderExpOrig()" style="margin-bottom:8px"></select></div>
+      <p class="muted" id="eoInfo"></p>
+      <button class="btn s" onclick="choisirOriginales()">📂 Choisir les photos complètes (mémoire interne ou carte SD)</button>
+      <button class="btn g" onclick="exporterOriginales()">📦 EXPORTER (photos complètes)</button>
+    </div>
+    <input type="file" id="fOrig" accept="image/*" multiple hidden onchange="origChoisies(this.files)">
     <div class="grid" id="pGrid"></div>
+    <button class="back" onclick="go('list')">← Retour</button>
   </section>
 </main>
 
+<footer class="foot">© Droit réservé · AMIKPÉMI Modeste · Tél. 01 95 18 52 56 · Constructeur de ce logiciel</footer>
 <input type="file" id="fImport" accept=".csv,.xlsx" hidden onchange="importFile(this.files[0]); this.value=''">
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden onchange="photoPicked(this.files[0]); this.value=''">
 <input type="file" id="fGal" accept="image/*" hidden onchange="photoPicked(this.files[0]); this.value=''">
+<div id="dupModal" class="modal" hidden>
+  <div class="modal-box">
+    <button class="back" id="dupBack1">← Retour</button>
+    <h3>Doublons détectés</h3>
+    <p id="dupText"></p>
+    <button class="btn g" id="dupSupp">Supprimer les doublons</button>
+    <button class="btn w" id="dupGard">Garder les doublons</button>
+    <button class="back" id="dupBack2" style="margin-top:12px">← Retour</button>
+  </div>
+</div>
 <div id="toast"></div>
+<svg width="0" height="0" style="position:absolute"><filter id="whiten" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.866 0.977 1"/><feFuncG type="table" tableValues="0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.866 0.977 1"/><feFuncB type="table" tableValues="0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.866 0.977 1"/></feComponentTransfer></filter><filter id="sharpen" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -1 0 -1 5 -1 0 -1 0" preserveAlpha="true"/></filter></svg>
 
 <script>
 const $ = s => document.querySelector(s);
-const RATIO = 3.45 / 4.45, OW = 407, OH = 526, MAX_BYTES = 50000;
+const RATIO = 3.45 / 4.45, OW = 407, OH = 526, MAX_BYTES = 50000, MAX_FULL = 500000;
 let students = JSON.parse(localStorage.getItem('ps_students') || '[]');
 let cur = null, root = null, pView = 'taillees', busy = false;
 let pic = { img: null, url: null, file: null, s: 1, tx: 0, ty: 0, minS: 1, fr: null };
@@ -536,12 +675,15 @@ async function tx(store, mode, fn) {
 function go(v, sub) {
   document.querySelectorAll('.v').forEach(s => s.classList.remove('on'));
   $('#v-' + v).classList.add('on');
+  document.body.classList.toggle('open', v !== 'list');
+  document.body.classList.toggle('inphotos', v === 'photos');
   ['list', 'taillees', 'completes'].forEach(k => $('#n-' + k).classList.remove('on'));
   const nav = v === 'photos' ? (sub === 'completes' ? 'completes' : 'taillees') : 'list';
   $('#n-' + nav).classList.add('on');
   if (v === 'photos') { pView = sub === 'completes' ? 'completes' : 'taillees'; showPhotos(); }
   if (v === 'list') { faireMode = false; renderAll(); }
   if (v === 'faire') renderFaire();
+  if (v === 'prt') loadPrt();
   if (v === 'ins' || v === 'imp' || v === 'prom') renderAll();
   if (v === 'expCls') renderExpCls();
   if (v === 'expProm') renderExpProm();
@@ -551,7 +693,7 @@ function go(v, sub) {
 }
 
 /* ---------- Affichage ---------- */
-function renderAll() { renderKpi(); renderSelect(); renderImp(); renderProm(); renderClasses(); renderList(); renderStorage(); folderInfo(); }
+function renderAll() { renderKpi(); renderSelect(); renderImp(); renderEtab(); renderProm(); renderClasses(); renderList(); renderStorage(); folderInfo(); }
 function renderImp() {
   const s = $('#impCls'), v = s.value;
   s.innerHTML = '<option value="">— Choisir la classe créée —</option>' + classes().map(c => `<option>${esc(c)}</option>`).join('');
@@ -583,7 +725,7 @@ function renderList() {
     .filter(s => (!c || s.cls === c) && (!q || norm(s.nom + ' ' + s.pre + ' ' + s.num).includes(q)))
     .sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.pre.localeCompare(b.pre, 'fr'));
   $('#list').innerHTML = L.length
-    ? L.map(s => `<button class="stu" onclick="openCard('${s.id}')"><div><div class="n"><span class="num">${esc(s.num)}</span>${esc(s.nom)} ${esc(s.pre)}</div><small>${esc(s.cls)}</small></div><span class="badge ${s.ok ? 'ok' : ''}">${s.ok ? '✓ Photographié' : 'À photographier'}</span></button>`).join('')
+    ? L.map(s => `<div class="stu-row"><button class="stu stu-name" onclick="openCard('${s.id}')"><div><div class="n"><span class="num">${esc(s.num)}</span>${esc(s.nom)} ${esc(s.pre)}</div><small>${esc(s.cls)}</small></div><span class="badge ${s.ok ? 'ok' : ''}">${s.ok ? '✓ Photographié' : 'À photographier'}</span></button></div>`).join('')
     : '<p class="muted">Aucun élève. Importez une liste (.xlsx ou .csv) avec les colonnes NOM, PRÉNOMS et CLASSE.</p>';
 }
 function folderInfo() {
@@ -649,6 +791,24 @@ function renderExpCls() {
   $('#expInfo').textContent = c ? `${n} photo(s) à exporter pour ${c}` : 'Créez d’abord une promotion et une classe.';
 }
 
+/* ---------- Établissement (école) ---------- */
+let etab = localStorage.getItem('ps_etab') || '';
+function renderEtab() {
+  $('#etabInfo').textContent = etab ? `Établissement actuel : ${etab}` : 'Aucun établissement créé.';
+  $('#etabDel').hidden = !etab;
+  $('#etabEdit').hidden = !etab;
+  $('#newEtab').placeholder = etab ? 'Changer le nom de l’établissement' : "Nom de l'école ou de l'établissement";
+}
+function createEtab() {
+  const n = $('#newEtab').value.trim();
+  if (!n) { toast('Saisissez le nom de l’école ou de l’établissement'); return; }
+  etab = n;
+  localStorage.setItem('ps_etab', etab);
+  $('#newEtab').value = '';
+  renderEtab();
+  toast(`Établissement ${n} créé`);
+}
+
 /* ---------- Promotions et classes ---------- */
 function renderProm() {
   $('#promSel').innerHTML = proms.length
@@ -659,7 +819,16 @@ function renderProm() {
   $('#promList').innerHTML = proms.length
     ? proms.map(p => {
         const cs = classes().filter(c => classProm[c] === p);
-        return `<div class="card"><b>${esc(p)}</b><br><small>${cs.length ? cs.map(c => esc(c)).join(' · ') : 'Aucune classe'}</small></div>`;
+        const lignes = cs.length
+          ? cs.map(c => {
+              const L = students.filter(s => s.cls === c).sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.pre.localeCompare(b.pre, 'fr'));
+              const eleves = L.length
+                ? L.map(s => `<div class="eff-row"><span class="pl-cls">${esc(s.num)} — ${esc(s.nom)} ${esc(s.pre)}</span><button class="eff" data-v="${s.id}" onclick="supprimerEleve(this.dataset.v)">🗑 Élève</button></div>`).join('')
+                : '<small>Aucun élève</small>';
+              return `<div class="eff-row"><span class="pl-cls">${esc(c)}</span><button class="eff" data-v="${esc(c)}" onclick="modifierClasse(this.dataset.v)">✏️ Classe</button><button class="eff" data-v="${esc(c)}" onclick="supprimerClasse(this.dataset.v)">🗑 Classe</button></div><details style="margin:0 0 8px 8px"><summary><small>${L.length} élève(s)</small></summary>${eleves}</details>`;
+            }).join('')
+          : '<small>Aucune classe</small>';
+        return `<div class="card"><div class="eff-row"><b class="pl-cls">${esc(p)}</b><button class="eff" data-v="${esc(p)}" onclick="modifierProm(this.dataset.v)">✏️ Promotion</button></div>${lignes}<button class="btn w" data-v="${esc(p)}" onclick="supprimerProm(this.dataset.v)">🗑 Supprimer la promotion</button></div>`;
       }).join('')
     : '<p class="muted">Aucune promotion créée.</p>';
 }
@@ -714,6 +883,7 @@ function pickFaire(id) { faireSel = faireSel === id ? null : id; renderFaire(); 
 function openFaireCam(id) { cur = students.find(x => x.id === id); if (cur) openCam(); }
 function openFaireGal(id) { cur = students.find(x => x.id === id); if (cur) openGal(); }
 function renderFaire() {
+  $('#fEtab').innerHTML = etab ? `<option>${esc(etab)}</option>` : '<option value="">Aucun établissement créé</option>';
   const pSel = $('#fProm'), pv = pSel.value;
   pSel.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
   if (proms.includes(pv)) pSel.value = pv;
@@ -724,7 +894,7 @@ function renderFaire() {
   if (cl.includes(cv)) cSel.value = cv;
   const c = cSel.value;
   if (!c) { $('#faireList').innerHTML = '<p class="muted">Créez d’abord une promotion et une classe dans CRÉER PROM/CLASSE.</p>'; return; }
-  const q = '';
+  const q = norm($('#fSearch').value);
   const all = students.filter(s => s.cls === c);
   const L = all
     .filter(s => !q || norm(s.nom + ' ' + s.pre + ' ' + s.num).includes(q))
@@ -895,7 +1065,259 @@ function exportList() {
   toast(`${L.length} élève(s) exporté(s)`);
 }
 
+/* ---------- Suppressions (confirmation demandée) ---------- */
+async function effacerPhotos(ids) {
+  for (const id of ids) await tx('photos', 'readwrite', s => s.delete(id));
+}
+function supprimerEtab() {
+  if (!etab) return;
+  if (!confirm(`Supprimer l’établissement « ${etab} » ? Les promotions, classes et élèves restent enregistrés.`)) return;
+  etab = '';
+  localStorage.removeItem('ps_etab');
+  renderAll();
+  toast('Établissement supprimé');
+}
+async function supprimerProm(p) {
+  const cls = classes().filter(c => classProm[c] === p);
+  const elv = students.filter(s => cls.includes(s.cls));
+  if (!confirm(`Supprimer la promotion « ${p} » ? Ses ${cls.length} classe(s) et ses ${elv.length} élève(s) seront supprimés, ainsi que leurs photos enregistrées dans l'application. Les fichiers déjà exportés ou enregistrés sur le téléphone ne sont pas touchés.`)) return;
+  await effacerPhotos(elv.map(s => s.id));
+  students = students.filter(s => !cls.includes(s.cls));
+  classList = classList.filter(c => !cls.includes(c));
+  cls.forEach(c => delete classProm[c]);
+  proms = proms.filter(x => x !== p);
+  localStorage.setItem('ps_proms', JSON.stringify(proms));
+  localStorage.setItem('ps_classes', JSON.stringify(classList));
+  localStorage.setItem('ps_classprom', JSON.stringify(classProm));
+  save();
+  renderAll();
+  toast(`Promotion ${p} supprimée`);
+}
+async function supprimerClasse(c) {
+  const elv = students.filter(s => s.cls === c);
+  if (!confirm(`Supprimer la classe « ${c} » ? Ses ${elv.length} élève(s) et leurs photos enregistrées dans l'application seront supprimés. Les fichiers déjà exportés ou enregistrés sur le téléphone ne sont pas touchés.`)) return;
+  await effacerPhotos(elv.map(s => s.id));
+  students = students.filter(s => s.cls !== c);
+  classList = classList.filter(x => x !== c);
+  delete classProm[c];
+  localStorage.setItem('ps_classes', JSON.stringify(classList));
+  localStorage.setItem('ps_classprom', JSON.stringify(classProm));
+  save();
+  renderAll();
+  toast(`Classe ${c} supprimée`);
+}
+async function supprimerEleve(id) {
+  const st = students.find(x => x.id === id);
+  if (!st) return;
+  if (!confirm(`Supprimer ${st.nom} ${st.pre} (${st.num}) ? Toutes ses données et sa photo enregistrée dans l'application seront supprimées.`)) return;
+  await effacerPhotos([id]);
+  students = students.filter(x => x.id !== id);
+  save();
+  renderAll();
+  toast(`${st.nom} ${st.pre} supprimé(e)`);
+}
+
+/* ---------- IMPRIMER LES PP (planches A4, 20 photos, marges 2 cm) ---------- */
+const PRT_BG = 155 / 255;
+const A4W = 210, A4H = 297, A4M = 20, PGAP = 2, PCOLS = 4, PROWS = 5, PPAGE = 20, PPW = 34.5, PPH = 44.5;
+let prtSel = [], prtRecs = new Map(), prtUrls = new Map();
+function prtPos(k) {
+  const x0 = (A4W - (PCOLS * PPW + (PCOLS - 1) * PGAP)) / 2, y0 = (A4H - (PROWS * PPH + (PROWS - 1) * PGAP)) / 2;
+  return { x: x0 + (k % PCOLS) * (PPW + PGAP), y: y0 + Math.floor(k / PCOLS) * (PPH + PGAP), w: PPW, h: PPH };
+}
+async function loadPrt() {
+  const all = await tx('photos', 'readonly', s => s.getAll());
+  prtRecs = new Map(all.filter(r => r.taillee).map(r => [r.id, r]));
+  prtUrls.forEach(u => URL.revokeObjectURL(u)); prtUrls = new Map();
+  prtSel = prtSel.filter(id => prtRecs.has(id) && students.some(s => s.id === id));
+  drawPrt();
+}
+function prtUrl(id) {
+  if (!prtUrls.has(id)) prtUrls.set(id, URL.createObjectURL(prtRecs.get(id).taillee));
+  return prtUrls.get(id);
+}
+function prtClassStudents() {
+  const c = $('#pCls').value;
+  return c ? students.filter(s => s.cls === c).sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.pre.localeCompare(b.pre, 'fr')) : [];
+}
+function drawPrt() {
+  $('#pEtab').innerHTML = etab ? `<option>${esc(etab)}</option>` : '<option value="">Aucun établissement créé</option>';
+  const pSel = $('#pProm'), pv = pSel.value;
+  const sans = classes().some(c => !classProm[c]);
+  pSel.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') + (sans ? '<option value="__none">— Sans promotion —</option>' : '') || '<option value="">Aucune promotion</option>';
+  if (proms.includes(pv) || (pv === '__none' && sans)) pSel.value = pv;
+  const prom = pSel.value;
+  const cSel = $('#pCls'), cv = cSel.value;
+  const cl = classes().filter(c => prom === '__none' ? !classProm[c] : (!prom || classProm[c] === prom));
+  cSel.innerHTML = cl.map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">Aucune classe</option>';
+  if (cl.includes(cv)) cSel.value = cv;
+  const L = prtClassStudents();
+  $('#prtList').innerHTML = L.length
+    ? L.map(s => {
+        const has = prtRecs.has(s.id), on = prtSel.includes(s.id);
+        return `<button class="stu ${on ? 'sel' : ''}" ${has ? '' : 'disabled'} data-v="${s.id}" onclick="prtToggle(this.dataset.v)"><div><div class="n">${on ? '☑' : '☐'} ${esc(s.nom)} ${esc(s.pre)}</div><small>${esc(s.num)}</small></div><span class="badge ${has ? 'ok' : ''}">${has ? '✓ photo' : 'sans photo'}</span></button>`;
+      }).join('')
+    : '<p class="muted">Aucun élève dans cette classe.</p>';
+  const n = prtSel.length, np = Math.ceil(n / PPAGE);
+  $('#prtInfo').textContent = n
+    ? `${n} photo(s) cochée(s) : ${np} page(s) A4 (20 photos de 3,45 × 4,45 cm par page, 2 mm entre les photos, centrées dans les marges de 2 cm).`
+    : 'Cochez des élèves pour voir les planches A4.';
+  let h = '';
+  for (let i = 0; i < n; i += PPAGE) {
+    const ids = prtSel.slice(i, i + PPAGE);
+    h += `<div class="a4wrap"><small class="muted">Page ${i / PPAGE + 1}/${np} — ${ids.length} photo(s)</small><div class="a4">` +
+      ids.map((id, k) => { const q = prtPos(k); return `<img src="${prtUrl(id)}" alt="" style="left:${q.x / A4W * 100}%;top:${q.y / A4H * 100}%;width:${q.w / A4W * 100}%;height:${q.h / A4H * 100}%">`; }).join('') +
+      '</div></div>';
+  }
+  $('#prtPages').innerHTML = h;
+}
+function prtToggle(id) {
+  prtSel = prtSel.includes(id) ? prtSel.filter(x => x !== id) : [...prtSel, id];
+  drawPrt();
+}
+function prtAll() {
+  const add = prtClassStudents().filter(s => prtRecs.has(s.id) && !prtSel.includes(s.id)).map(s => s.id);
+  prtSel = [...prtSel, ...add];
+  drawPrt();
+}
+function prtNone() {
+  const ids = new Set(prtClassStudents().map(s => s.id));
+  prtSel = prtSel.filter(id => !ids.has(id));
+  drawPrt();
+}
+function jpegInfo(u) {
+  let i = 2;
+  while (i < u.length - 9) {
+    if (u[i] !== 0xFF) { i++; continue; }
+    const m = u[i + 1];
+    if (m === 0xFF) { i++; continue; }
+    if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) return { h: (u[i + 5] << 8) | u[i + 6], w: (u[i + 7] << 8) | u[i + 8], c: u[i + 9] };
+    i += 2 + ((u[i + 2] << 8) | u[i + 3]);
+  }
+  throw new Error('JPEG illisible');
+}
+function buildPdf(imgs, pages) {
+  const enc = new TextEncoder(), chunks = [], offs = [];
+  let len = 0;
+  const push = b => { if (typeof b === 'string') b = enc.encode(b); chunks.push(b); len += b.length; };
+  const mm = v => (v * 72 / 25.4).toFixed(3);
+  const n = imgs.length, PW = mm(A4W), PH = mm(A4H);
+  push('%PDF-1.4\n%âãÏÓ\n');
+  offs[1] = len; push('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  offs[2] = len; push(`2 0 obj\n<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, p) => `${4 + n + 2 * p} 0 R`).join(' ')}] >>\nendobj\n`);
+  imgs.forEach((im, k) => {
+    offs[3 + k] = len;
+    push(`${3 + k} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /${im.c === 1 ? 'DeviceGray' : im.c === 4 ? 'DeviceCMYK' : 'DeviceRGB'} /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.data.length} >>\nstream\n`);
+    push(im.data); push('\nendstream\nendobj\n');
+  });
+  pages.forEach((pl, p) => {
+    const co = 3 + n + 2 * p, pg = co + 1;
+    const content = `${PRT_BG.toFixed(3)} ${PRT_BG.toFixed(3)} ${PRT_BG.toFixed(3)} rg 0 0 ${PW} ${PH} re f\n` + pl.map(q => `q ${mm(q.w)} 0 0 ${mm(q.h)} ${mm(q.x)} ${mm(A4H - q.y - q.h)} cm /I${q.img} Do Q`).join('\n');
+    offs[co] = len; push(`${co} 0 obj\n<< /Length ${enc.encode(content).length} >>\nstream\n${content}\nendstream\nendobj\n`);
+    offs[pg] = len; push(`${pg} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << ${pl.map(q => `/I${q.img} ${3 + q.img} 0 R`).join(' ')} >> >> /Contents ${co} 0 R >>\nendobj\n`);
+  });
+  const total = 3 + n + 2 * pages.length, xref = len;
+  let x = `xref\n0 ${total}\n0000000000 65535 f \n`;
+  for (let i = 1; i < total; i++) x += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+  push(x + `trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+async function prtPdf() {
+  if (!prtSel.length) { toast('Cochez d’abord des élèves'); return; }
+  const dir = await getDirIfAny(); if (dir === undefined) return;
+  try {
+    const imgs = [];
+    for (const id of prtSel) {
+      const u = new Uint8Array(await prtRecs.get(id).taillee.arrayBuffer());
+      imgs.push({ data: u, ...jpegInfo(u) });
+    }
+    const pages = [];
+    for (let i = 0; i < imgs.length; i += PPAGE) {
+      const pl = [];
+      for (let k = 0; k < PPAGE && i + k < imgs.length; k++) pl.push({ img: i + k, ...prtPos(k) });
+      pages.push(pl);
+    }
+    const cls = [...new Set(prtSel.map(id => prtRecs.get(id).cls))];
+    const name = 'PP - ' + (cls.length === 1 ? classFolder(cls[0]) : 'sélection') + '.pdf';
+    await deliverFile(dir, buildPdf(imgs, pages), name, ` (${imgs.length} photo(s), ${pages.length} page(s) A4)`);
+  } catch (e) { toast(e.name === 'AbortError' ? 'Enregistrement annulé' : 'Erreur : ' + e.message); }
+}
+
+/* ---------- Modifications (depuis CRÉER PROM/CLASSE uniquement) ---------- */
+function modifierEtab() {
+  if (!etab) return;
+  const n = (prompt('Nouveau nom de l’établissement :', etab) || '').trim();
+  if (!n || n === etab) return;
+  etab = n;
+  localStorage.setItem('ps_etab', etab);
+  renderAll();
+  toast(`Établissement renommé : ${n}`);
+}
+function modifierProm(p) {
+  const n = (prompt('Nouveau nom de la promotion :', p) || '').trim();
+  if (!n || n === p) return;
+  if (proms.some(x => x !== p && norm(x) === norm(n))) { toast('Cette promotion existe déjà'); return; }
+  proms = proms.map(x => x === p ? n : x);
+  Object.keys(classProm).forEach(c => { if (classProm[c] === p) classProm[c] = n; });
+  localStorage.setItem('ps_proms', JSON.stringify(proms));
+  localStorage.setItem('ps_classprom', JSON.stringify(classProm));
+  renderAll();
+  toast(`Promotion renommée : ${n}`);
+}
+function modifierClasse(c) {
+  const n = (prompt('Nouveau nom de la classe :', c) || '').trim();
+  if (!n || n === c) return;
+  if (classes().some(x => x !== c && norm(x) === norm(n))) { toast('Cette classe existe déjà'); return; }
+  classList = classList.map(x => x === c ? n : x);
+  if (classProm[c] !== undefined) { classProm[n] = classProm[c]; delete classProm[c]; }
+  students.forEach(s => { if (s.cls === c) s.cls = n; });
+  localStorage.setItem('ps_classes', JSON.stringify(classList));
+  localStorage.setItem('ps_classprom', JSON.stringify(classProm));
+  save();
+  renderAll();
+  toast(`Classe renommée : ${n}`);
+}
+
+/* ---------- Doublons sans photo (première ouverture) ---------- */
+function doublonsSansPhoto() {
+  const cles = s => [`m:${s.num}`, `p:${norm(s.nom)}|${norm(s.pre)}|${s.cls}`];
+  const dejaVus = new Set(), aSupprimer = [];
+  const ordre = [...students.filter(s => s.ok), ...students.filter(s => !s.ok)];
+  for (const s of ordre) {
+    const doublon = cles(s).some(k => dejaVus.has(k));
+    if (doublon && !s.ok) aSupprimer.push(s);
+    cles(s).forEach(k => dejaVus.add(k));
+  }
+  return aSupprimer;
+}
+function askDoublonsSansPhoto(liste) {
+  return new Promise(res => {
+    const apercu = liste.slice(0, 5).map(d => `${d.nom} ${d.pre} (${d.num})`).join(', ');
+    $('#dupText').textContent = `${liste.length} doublon(s) sans photo : ${apercu}${liste.length > 5 ? '…' : ''}. Voulez-vous supprimer ces doublons ou les garder ? Les élèves déjà photographiés ne sont jamais supprimés.`;
+    $('#dupSupp').textContent = 'Supprimer les doublons sans photo';
+    $('#dupGard').textContent = 'Garder les doublons';
+    $('#dupModal').hidden = false;
+    const fin = v => { $('#dupModal').hidden = true; res(v); };
+    $('#dupSupp').onclick = () => fin('supprimer');
+    $('#dupGard').onclick = () => fin('garder');
+    $('#dupBack1').onclick = $('#dupBack2').onclick = () => fin('garder');
+  });
+}
+
 /* ---------- Import ---------- */
+function askDoublons(liste) {
+  return new Promise(res => {
+    const apercu = liste.slice(0, 5).map(d => `${d.nom} ${d.pre} (${d.num})`).join(', ');
+    $('#dupText').textContent = `${liste.length} doublon(s) trouvé(s) : ${apercu}${liste.length > 5 ? '…' : ''}. Voulez-vous supprimer les doublons ou les garder ?`;
+    $('#dupSupp').textContent = 'Supprimer les doublons';
+    $('#dupGard').textContent = 'Garder les doublons';
+    $('#dupModal').hidden = false;
+    const fin = v => { $('#dupModal').hidden = true; res(v); };
+    $('#dupSupp').onclick = () => fin('supprimer');
+    $('#dupGard').onclick = () => fin('garder');
+    $('#dupBack1').onclick = $('#dupBack2').onclick = () => fin('garder');
+  });
+}
 async function importFile(f) {
   if (!f) return;
   const impClass = $('#impCls').value.trim();
@@ -903,31 +1325,50 @@ async function importFile(f) {
   try {
     const rows = (/\.xlsx$/i.test(f.name) ? await readXlsx(await f.arrayBuffer()) : parseCSV(await f.text()))
       .filter(r => r.some(x => String(x).trim() !== ''));
-    const h = rows[0].map(x => norm(x).replace(/\s+/g, ''));
-    const find = k => h.findIndex(x => k.includes(x));
-    const iN = find(['nom']), iP = find(['prenoms', 'prenom']), iC = find(['classe']);
-    const iNo = find(['matricule', 'numeromatricule', 'numero', 'num', 'n', 'n°', 'no']);
-    if (iN < 0 || iP < 0 || (iC < 0 && !impClass)) throw new Error('colonnes NOM et PRÉNOMS introuvables');
-    let add = 0;
-    for (const r of rows.slice(1)) {
-      const nom = String(r[iN] ?? '').trim(), pre = String(r[iP] ?? '').trim(), cls = impClass || String(r[iC] ?? '').trim();
-      if (!nom) continue;
-      if (students.some(s => s.nom === nom && s.pre === pre && s.cls === cls)) continue;
-      const num = String(r[iNo] ?? '').trim() || String(students.filter(s => s.cls === cls).length + 1);
-      students.push({ id: uid(), num, nom, pre, cls, ok: false, file: '' });
+    const cell = x => norm(x).replace(/[^a-z0-9]/g, '');
+    const isNom = c => c.startsWith('nom') && !c.includes('prenom');
+    const isPre = c => c.includes('prenom');
+    const isMat = c => c.includes('matricule') || c.startsWith('numero') || c === 'n' || c === 'no';
+    const hi = rows.slice(0, 15).findIndex(r => r.some(x => isNom(cell(x))) && r.some(x => isPre(cell(x))));
+    if (hi < 0) throw new Error('colonnes Nom et Prénoms introuvables');
+    const h = rows[hi];
+    const iN = h.findIndex(x => isNom(cell(x)));
+    const iP = h.findIndex(x => isPre(cell(x)));
+    const iNo = h.findIndex(x => isMat(cell(x)));
+    if (iNo < 0) throw new Error('colonne Matricule introuvable');
+    let add = 0, skipped = 0;
+    const candidats = [];
+    for (const r of rows.slice(hi + 1)) {
+      const nom = String(r[iN] ?? '').trim(), pre = String(r[iP] ?? '').trim(), cls = impClass;
+      const mat = String(r[iNo] ?? '').replace(/\s+/g, '');
+      if (!nom || !pre || !mat) { skipped++; continue; }
+      candidats.push({ nom, pre, cls, num: mat });
+    }
+    // Doublon : même matricule, ou mêmes nom et prénoms dans la même classe (déjà dans l'application ou dans ce fichier)
+    const doublons = [];
+    candidats.forEach((c, i) => {
+      const dejaAppli = students.some(s => s.num === c.num || (s.nom === c.nom && s.pre === c.pre && s.cls === c.cls));
+      const dejaFichier = candidats.slice(0, i).some(v => v.num === c.num || (v.nom === c.nom && v.pre === c.pre));
+      if (dejaAppli || dejaFichier) doublons.push(c);
+    });
+    let garder = true;
+    if (doublons.length) garder = (await askDoublons(doublons)) === 'garder';
+    const aAjouter = garder ? candidats : candidats.filter(c => !doublons.includes(c));
+    for (const c of aAjouter) {
+      students.push({ id: uid(), num: c.num, nom: c.nom, pre: c.pre, cls: c.cls, ok: false, file: '' });
       add++;
     }
     save(); renderAll();
     if (impClass) { $('#fCls').value = impClass; renderList(); }
-    toast(`${add} élève(s) importé(s)`);
+    toast(`${add} élève(s) importé(s)` + (doublons.length ? (garder ? ` — ${doublons.length} doublon(s) gardé(s)` : ` — ${doublons.length} doublon(s) supprimé(s)`) : '') + (skipped ? ` — ${skipped} ligne(s) incomplète(s) ignorée(s)` : ''));
   } catch (e) {
     toast('Import impossible : ' + e.message);
   }
 }
 function parseCSV(t) {
   t = t.replace(/^\uFEFF/, '');
-  const first = t.split(/\r?\n/)[0];
-  const sep = first.split(';').length > first.split(',').length ? ';' : ',';
+  const head = t.split(/\r?\n/).slice(0, 15).join('\n');
+  const sep = (head.match(/;/g) || []).length >= (head.match(/,/g) || []).length ? ';' : ',';
   const rows = []; let row = [], cell = '', q = false;
   for (let i = 0; i < t.length; i++) {
     const c = t[i];
@@ -1028,6 +1469,7 @@ async function photoPicked(file) {
   $('#eName').textContent = `Mat. ${cur.num} — ${cur.nom} ${cur.pre} — ${cur.cls}`;
   go('edit');
   showGrid(true);
+  applyPreviewEnh();
   layoutPic();
 }
 function layoutPic() {
@@ -1154,25 +1596,26 @@ function cropCanvas() {
   g.drawImage(pic.img, (f.x - pic.tx) / pic.s, (f.y - pic.ty) / pic.s, f.w / pic.s, f.h / pic.s, 0, 0, OW, OH);
   return c;
 }
-async function jpegUnder(canvas, max) {
+async function jpegUnder(canvas, max, qs) {
   let b;
-  for (const q of [0.93, 0.88, 0.82, 0.75, 0.68, 0.6, 0.5, 0.42]) {
+  for (const q of qs || [0.93, 0.88, 0.82, 0.75, 0.68, 0.6, 0.5, 0.42]) {
     b = await new Promise(r => canvas.toBlob(r, 'image/jpeg', q));
     if (b.size < max) break;
   }
   return b;
 }
 async function originalBlob() {
-  const MAX_FULL = 600000;
-  if (pic.file.type === 'image/jpeg' && pic.file.size < MAX_FULL) return pic.file;
+  const QS = [0.92, 0.88, 0.84, 0.8, 0.76, 0.72, 0.68, 0.64, 0.6, 0.55, 0.5, 0.45, 0.4];
+  if (pic.file.type === 'image/jpeg' && pic.file.size < MAX_FULL && !enhOn()) return pic.file;
   let w = pic.img.naturalWidth, h = pic.img.naturalHeight, b = null;
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 10; i++) {
     const c = document.createElement('canvas');
     c.width = w; c.height = h;
     c.getContext('2d').drawImage(pic.img, 0, 0, w, h);
-    b = await jpegUnder(c, MAX_FULL);
+    if (enhOn()) enhanceCanvas(c);
+    b = await jpegUnder(c, MAX_FULL, QS);
     if (b.size < MAX_FULL) break;
-    w = Math.round(w * 0.85); h = Math.round(h * 0.85);
+    w = Math.round(w * 0.9); h = Math.round(h * 0.9);
   }
   if (b.size >= MAX_FULL) throw new Error('photo complète trop lourde');
   return b;
@@ -1238,7 +1681,9 @@ async function validate() {
       }
     }
     const base = uniqueName(baseName(cur));
-    const cropB = await jpegUnder(cropCanvas(), MAX_BYTES);
+    const cc = cropCanvas();
+    if (enhOn()) enhanceCanvas(cc);
+    const cropB = await jpegUnder(cc, MAX_BYTES);
     if (cropB.size >= MAX_BYTES) throw new Error('photo recadrée trop lourde');
     const orig = await originalBlob();
     if (storeMode === 'share') {
@@ -1253,7 +1698,9 @@ async function validate() {
     toast(`${base} enregistré (${(cropB.size / 1024).toFixed(1)} Ko)`);
     cur = null;
     faireSel = null;
-    go(faireMode ? 'faire' : 'list');
+    const retour = importMode;
+    importMode = false;
+    if (retour) { ipSel = null; go('photos', 'completes'); } else go(faireMode ? 'faire' : 'list');
   } catch (e) {
     console.error(e);
     toast(e.name === 'AbortError' ? 'Enregistrement annulé' : 'Erreur : ' + e.message);
@@ -1266,6 +1713,11 @@ async function validate() {
 /* ---------- Visualisation des photos ---------- */
 async function showPhotos() {
   folderInfo();
+  $('#corPanel').hidden = pView === 'completes';
+  $('#impPanel').hidden = pView !== 'completes';
+  $('#expOrigPanel').hidden = pView !== 'completes';
+  if (pView === 'completes') renderExpOrig();
+  if (pView !== 'completes') renderCor(); else renderImpPhoto();
   if (pView === 'completes') {
     $('#pInfo').textContent = 'Photos complètes : enregistrées directement sur le téléphone';
     $('#pGrid').innerHTML = '<p class="muted">Les photos originales ne sont pas stockées dans le navigateur, pour ne pas le surcharger. Elles sont enregistrées dans Téléchargements, ou à l’endroit choisi avec Partager (mémoire interne ou carte SD), à chaque validation.</p>';
@@ -1292,6 +1744,264 @@ async function showPhotos() {
 function resetAll() {
   if (!confirm('Vider la liste des élèves ? Les photos déjà enregistrées ne seront pas supprimées.')) return;
   students = []; save(); renderAll();
+}
+
+/* ---------- Export des photos complètes choisies dans le téléphone ---------- */
+let origFiles = [];
+function scopeStudents() {
+  const scope = $('#eoScope').value;
+  if (scope === 'ecole') return students;
+  if (scope === 'promo') { const p = $('#eoProm').value; return students.filter(s => classProm[s.cls] === p); }
+  if (scope === 'classe') { const c = $('#eoCls').value; return students.filter(s => s.cls === c); }
+  const id = $('#eoEl').value;
+  return students.filter(s => s.id === id);
+}
+function renderExpOrig() {
+  const scope = $('#eoScope').value;
+  $('#eoPromBox').hidden = scope === 'ecole';
+  $('#eoClsBox').hidden = !(scope === 'classe' || scope === 'eleve');
+  $('#eoElBox').hidden = scope !== 'eleve';
+  const pS = $('#eoProm'), pv = pS.value;
+  pS.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
+  if (proms.includes(pv)) pS.value = pv;
+  const prom = pS.value;
+  const cS = $('#eoCls'), cv = cS.value;
+  const cl = classes().filter(c => !prom || classProm[c] === prom);
+  cS.innerHTML = cl.map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">Aucune classe</option>';
+  if (cl.includes(cv)) cS.value = cv;
+  const c = cS.value;
+  const eS = $('#eoEl'), ev = eS.value;
+  const L = students.filter(s => s.cls === c).sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.pre.localeCompare(b.pre, 'fr'));
+  eS.innerHTML = L.map(s => `<option value="${s.id}">${esc(s.nom)} ${esc(s.pre)} (${esc(s.num)})</option>`).join('') || '<option value="">Aucun élève</option>';
+  if (L.some(s => s.id === ev)) eS.value = ev;
+  const quoi = { ecole: etab || 'toute l’école', promo: `promotion ${prom}`, classe: `classe ${c}`, eleve: 'cet élève' }[scope];
+  $('#eoInfo').textContent = `${scopeStudents().length} élève(s) — ${quoi} — ${origFiles.length} fichier(s) choisi(s)`;
+}
+function choisirOriginales() {
+  if (!scopeStudents().length) { toast('Aucun élève dans ce choix'); return; }
+  $('#fOrig').click();
+}
+function origChoisies(files) {
+  origFiles = Array.from(files || []);
+  $('#fOrig').value = '';
+  renderExpOrig();
+  toast(`${origFiles.length} fichier(s) choisi(s)`);
+}
+async function exporterOriginales() {
+  const scope = $('#eoScope').value;
+  const liste = scopeStudents();
+  if (!liste.length) { toast('Aucun élève dans ce choix'); return; }
+  if (!origFiles.length) { toast('Choisissez d’abord les photos complètes'); return; }
+  const parMat = new Map(liste.map(s => [s.num, s]));
+  const retenus = new Map(), ignores = [];
+  for (const f of origFiles) {
+    const m = f.name.match(/^(\d+)/);
+    const st = m && parMat.get(m[1]);
+    if (st && !retenus.has(st.id)) retenus.set(st.id, { st, f }); else ignores.push(f.name);
+  }
+  if (!retenus.size) { toast('Aucune photo de ce choix : le nom doit commencer par le matricule'); return; }
+  const dir = await getDirIfAny(); if (dir === undefined) return;
+  try {
+    const items = await Promise.all([...retenus.values()].map(async ({ st, f }) => ({
+      st, name: baseName(st) + '.jpg', data: new Uint8Array(await f.arrayBuffer())
+    })));
+    const label = ` (${items.length} photo(s) complètes` + (ignores.length ? `, ${ignores.length} ignorée(s)` : '') + ')';
+    if (scope === 'eleve') {
+      await deliverFile(dir, new Blob([items[0].data], { type: 'image/jpeg' }), items[0].name, label);
+    } else {
+      const files = items.map(i => ({ name: scope === 'classe' ? i.name : classFolder(i.st.cls) + '/' + i.name, data: i.data }));
+      const titre = scope === 'ecole' ? (etab || 'Ecole') : scope === 'promo' ? $('#eoProm').value : $('#eoCls').value;
+      await deliverFile(dir, buildZip(files), classFolder(titre) + ' - complètes.zip', label);
+    }
+    origFiles = [];
+    renderExpOrig();
+  } catch (e) { toast(e.name === 'AbortError' ? 'Enregistrement annulé' : 'Erreur : ' + e.message); }
+}
+
+/* ---------- Import d'une photo d'élève dans l'espace Complètes ---------- */
+let ipSel = null, importMode = false;
+function renderImpPhoto() {
+  const pS = $('#ipProm'), pv = pS.value;
+  pS.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
+  if (proms.includes(pv)) pS.value = pv;
+  const prom = pS.value;
+  const cS = $('#ipCls'), cv = cS.value;
+  const cl = classes().filter(c => !prom || classProm[c] === prom);
+  cS.innerHTML = cl.map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">Aucune classe</option>';
+  if (cl.includes(cv)) cS.value = cv;
+  const c = cS.value;
+  const L = students.filter(s => s.cls === c).sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.pre.localeCompare(b.pre, 'fr'));
+  $('#ipList').innerHTML = L.length
+    ? L.map(s => `<button class="stu ${ipSel === s.id ? 'sel' : ''}" onclick="pickImpPhoto('${s.id}')">
+        <div><div class="n"><span class="num">${esc(s.num)}</span>${esc(s.nom)} ${esc(s.pre)}</div></div>
+        <span class="badge ${ipSel === s.id ? 'ok' : ''}">${ipSel === s.id ? '✓ Choisi' : (s.ok ? 'Photo' : '—')}</span>
+      </button>`).join('')
+    : '<p class="muted">Aucun élève dans cette classe.</p>';
+  const sel = students.find(x => x.id === ipSel);
+  $('#ipInfo').textContent = sel ? `Sélectionné : ${sel.nom} ${sel.pre}` : 'Touchez le nom de l’élève.';
+}
+function pickImpPhoto(id) { ipSel = ipSel === id ? null : id; renderImpPhoto(); }
+function importerPhotoEleve() {
+  if (!ipSel) { toast('Touchez d’abord le nom de l’élève'); return; }
+  cur = students.find(x => x.id === ipSel);
+  importMode = true;
+  openGal();
+}
+
+/* ---------- Correction des photos taillées déjà faites (connexion Internet) ---------- */
+let corSel = new Set();
+function renderCor() {
+  const pS = $('#corProm'), pv = pS.value;
+  pS.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
+  if (proms.includes(pv)) pS.value = pv;
+  const prom = pS.value;
+  const cS = $('#corCls'), cv = cS.value;
+  const cl = classes().filter(c => !prom || classProm[c] === prom);
+  cS.innerHTML = cl.map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">Aucune classe</option>';
+  if (cl.includes(cv)) cS.value = cv;
+  const c = cS.value;
+  const L = students.filter(s => s.cls === c).sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.pre.localeCompare(b.pre, 'fr'));
+  $('#corList').innerHTML = L.length
+    ? L.map(s => `<div class="eff-row">
+        <button class="stu ${corSel.has(s.id) ? 'sel' : ''}" style="flex:1;margin:0" onclick="pickCor('${s.id}')">
+          <div><div class="n"><span class="num">${esc(s.num)}</span>${esc(s.nom)} ${esc(s.pre)}</div></div>
+        </button>
+        <button class="eff" onclick="effetEleve('${s.id}','net')">NET</button>
+        <button class="eff" onclick="effetEleve('${s.id}','clair')">CLAIR</button>
+        <button class="eff" onclick="effetEleve('${s.id}','blanc')">FOND BLANC</button>
+        <button class="eff eff-tout" onclick="effetEleve('${s.id}','tout')">TOUT</button>
+      </div>`).join('')
+    : '<p class="muted">Aucun élève dans cette classe.</p>';
+}
+function pickCor(id) { corSel.has(id) ? corSel.delete(id) : corSel.add(id); renderCor(); }
+async function corrigerPhotosCore(pred, label) {
+  if (!navigator.onLine) { toast('Connexion Internet nécessaire pour corriger la netteté'); return; }
+  const all = (await tx('photos', 'readonly', s => s.getAll())).filter(r => r.taillee && pred(r));
+  if (!all.length) { toast(`Aucune photo taillée ${label}`); return; }
+  const todo = all.filter(r => effetsManquants(r).length);
+  if (!todo.length) { toast('Toutes ces photos sont déjà corrigées'); return; }
+  let done = 0, trop = 0;
+  for (let i = 0; i < todo.length; i++) {
+    const r = todo[i];
+    const manq = effetsManquants(r);
+    const fx = { net: manq.includes('net'), clair: manq.includes('clair'), blanc: manq.includes('blanc') };
+    $('#pInfo').textContent = `Correction ${i + 1}/${todo.length}…`;
+    const b = await appliquerEffet(r, fx);
+    if (b.size < MAX_BYTES) {
+      r.taillee = b;
+      r.fx = { ...(r.fx || {}), ...Object.fromEntries(manq.map(k => [k, true])) };
+      if (EFFETS.every(k => r.fx[k])) r.corr = true;
+      await tx('photos', 'readwrite', s => s.put(r));
+      done++;
+    } else { trop++; }
+  }
+  toast(`${done} photo(s) corrigée(s) : netteté, clarté et fond plus blanc` + (trop ? ` — ${trop} trop lourde(s), inchangée(s)` : ''));
+  showPhotos();
+}
+async function appliquerEffet(r, fx) {
+  const url = URL.createObjectURL(r.taillee);
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth; c.height = img.naturalHeight;
+  c.getContext('2d').drawImage(img, 0, 0);
+  URL.revokeObjectURL(url);
+  enhanceCanvas(c, fx);
+  return jpegUnder(c, MAX_BYTES);
+}
+/* Verrou : un seul traitement à la fois, même si l'on touche plusieurs fois le bouton */
+let corrLock = false;
+async function verrou(fn) {
+  if (corrLock) { toast('Correction déjà en cours, patientez'); return; }
+  corrLock = true;
+  try { await fn(); } finally { corrLock = false; }
+}
+function effetEleve(id, eff) { return verrou(() => effetEleveCore(id, eff)); }
+function corrigerPhotos(pred, label) { return verrou(() => corrigerPhotosCore(pred, label)); }
+const EFFETS = ['net', 'clair', 'blanc'];
+const NOMS_EFFETS = { net: 'netteté', clair: 'clarté', blanc: 'fond blanc' };
+function effetsManquants(r) {
+  return EFFETS.filter(k => !(r.corr || (r.fx && r.fx[k])));
+}
+async function effetEleveCore(id, eff) {
+  if (!navigator.onLine) { toast('Connexion Internet nécessaire pour corriger la photo'); return; }
+  const r = await tx('photos', 'readonly', s => s.get(id));
+  if (!r || !r.taillee) { toast('Aucune photo taillée pour cet élève'); return; }
+  const voulus = eff === 'tout' ? EFFETS : [eff];
+  const a = voulus.filter(k => effetsManquants(r).includes(k));
+  if (!a.length) { toast('Ces effets sont déjà appliqués à cette photo'); return; }
+  const fx = { net: a.includes('net'), clair: a.includes('clair'), blanc: a.includes('blanc') };
+  const b = await appliquerEffet(r, fx);
+  if (b.size >= MAX_BYTES) { toast('Photo trop lourde après correction, inchangée'); return; }
+  r.taillee = b;
+  r.fx = { ...(r.fx || {}), ...Object.fromEntries(a.map(k => [k, true])) };
+  if (EFFETS.every(k => r.fx[k])) r.corr = true;
+  await tx('photos', 'readwrite', s => s.put(r));
+  toast(`${a.map(k => NOMS_EFFETS[k]).join(' + ')} corrigé(e) : ${r.file || 'photo'}`);
+  showPhotos();
+}
+function corrigerClasse() {
+  const c = $('#corCls').value;
+  if (!c) { toast('Choisissez une classe'); return; }
+  corrigerPhotos(r => r.cls === c, `pour la classe ${c}`);
+}
+function corrigerSelection() {
+  if (!corSel.size) { toast('Cochez au moins un élève'); return; }
+  corrigerPhotos(r => corSel.has(r.id), 'pour les élèves cochés');
+}
+
+/* ---------- Netteté et luminosité (connexion Internet) ---------- */
+function enhOn() {
+  return navigator.onLine && localStorage.getItem('ps_enh') !== '0';
+}
+/* Activation automatique dès que la connexion Internet est établie */
+window.addEventListener('online', () => {
+  localStorage.setItem('ps_enh', '1');
+  applyPreviewEnh();
+  toast('Connexion Internet : amélioration des photos activée');
+});
+window.addEventListener('offline', () => { applyPreviewEnh(); });
+function setEnh(on) {
+  localStorage.setItem('ps_enh', on ? '1' : '0');
+  applyPreviewEnh();
+}
+function applyPreviewEnh() {
+  const on = enhOn();
+  $('#pic').style.filter = on ? 'brightness(1.14) contrast(1.08) url(#whiten) url(#sharpen)' : '';
+  $('#enhMsg').textContent = on ? 'Amélioration active : netteté et luminosité' : 'Amélioration désactivée (hors connexion ou réglage)';
+  $('#enhChk').checked = localStorage.getItem('ps_enh') !== '0';
+}
+function enhanceCanvas(c, fx = { net: true, clair: true, blanc: true }) {
+  const g = c.getContext('2d'), w = c.width, h = c.height;
+  const d = g.getImageData(0, 0, w, h).data;
+  const out = new Uint8ClampedArray(d.length);
+  const cl = v => (v < 0 ? 0 : v > 255 ? 255 : v);
+  for (let i = 0; i < d.length; i += 4) {
+    for (let k = 0; k < 3; k++) {
+      let v = d[i + k];
+      if (fx.clair) v = ((v * 1.1) - 128) * 1.08 + 128;
+      v = cl(v);
+      // Fond clair : les teintes presque blanches deviennent plus blanches
+      if (fx.blanc && v > 185) { const f = Math.min(1, (v - 185) / 55) * 0.95; v = v + (255 - v) * f; }
+      out[i + k] = v;
+    }
+    out[i + 3] = d[i + 3];
+  }
+  let res = out;
+  if (fx.net) {
+    res = out.slice();
+    for (let y = 1; y < h - 1; y++) {
+      for (let x = 1; x < w - 1; x++) {
+        const i = (y * w + x) * 4;
+        for (let k = 0; k < 3; k++) {
+          res[i + k] = cl(5 * out[i + k] - out[i - 4 + k] - out[i + 4 + k] - out[i - w * 4 + k] - out[i + w * 4 + k]);
+        }
+      }
+    }
+  }
+  g.putImageData(new ImageData(res, w, h), 0, 0);
+  return c;
 }
 
 /* ---------- Icône du raccourci (30 Ko maximum) ---------- */
@@ -1355,8 +2065,10 @@ function toggleRot() {
 
 /* ---------- Démarrage ---------- */
 (async () => {
+  if (navigator.onLine) localStorage.setItem('ps_enh', '1');
   if (localStorage.getItem('ps_rot') === '1') document.documentElement.classList.add('rot');
   applyIcon(localStorage.getItem('ps_icon') || defaultIcon());
+  $('#enhChk').checked = localStorage.getItem('ps_enh') !== '0';
   ensureFaceApi();
   try {
     const r = await tx('kv', 'readonly', s => s.get('root'));
@@ -1374,6 +2086,19 @@ function toggleRot() {
       if (r.complete) { delete r.complete; await tx('photos', 'readwrite', s => s.put(r)); }
     }
   } catch (e) { /* nettoyage facultatif */ }
+  if (!localStorage.getItem('ps_dup_asked')) {
+    const aSupprimer = doublonsSansPhoto();
+    if (aSupprimer.length) {
+      const choix = await askDoublonsSansPhoto(aSupprimer);
+      if (choix === 'supprimer') {
+        students = students.filter(s => !aSupprimer.includes(s));
+        save();
+        renderAll();
+        toast(`${aSupprimer.length} doublon(s) sans photo supprimé(s)`);
+      }
+    }
+    localStorage.setItem('ps_dup_asked', '1');
+  }
 })();
 </script>
 </body>
