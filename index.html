@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#4f46e5">
+<title>Photos scolaires</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--p:#4f46e5;--ok:#16a34a;--bg:#f4f5fb;--tx:#1e1b2e;--mu:#6b7280;--bd:#e5e7eb}
+body{margin:0;font-family:system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);height:100vh;height:100dvh;display:flex;flex-direction:column}
+header{background:var(--p);color:#fff;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+header h1{margin:0;font-size:19px}
+nav{display:flex;gap:6px}
+nav button{flex:1;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;padding:9px 4px;font-size:13px}
+nav button.on{background:#fff;color:var(--p);font-weight:600}
+main{flex:1;overflow:auto;padding:12px}
+.v{display:none}.v.on{display:block}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+button{font:inherit;cursor:pointer}
+.btn{display:block;background:var(--p);color:#fff;border:0;border-radius:10px;padding:13px 14px;font-size:15px;font-weight:600;width:100%;margin-top:8px}
+.btn.s{background:#eef2ff;color:var(--p)}
+.btn.g{background:var(--ok)}
+.btn.w{background:#fff;color:var(--tx);border:1px solid var(--bd)}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+input[type=search],input[type=text],select{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;font-size:15px;background:#fff}
+.stu{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:11px 12px;margin-bottom:8px;border:0;width:100%;text-align:left;font-size:15px}
+.stu .n{font-weight:600}
+.stu small{color:var(--mu)}
+.num{display:inline-block;padding:2px 6px;margin-right:6px;background:var(--p);color:#fff;border-radius:6px;font-size:12px;letter-spacing:.3px}
+.badge{margin-left:auto;font-size:12px;padding:4px 8px;border-radius:99px;background:#f3f4f6;color:var(--mu);white-space:nowrap}
+.badge.ok{background:#dcfce7;color:var(--ok)}
+.bar{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.kpi{display:flex;gap:8px;text-align:center;margin-bottom:12px}
+.kpi div{flex:1;background:#fff;border-radius:12px;padding:10px 4px}
+.kpi b{display:block;font-size:20px}
+.kpi span{font-size:12px;color:var(--mu)}
+.stage{position:relative;width:100%;height:56vh;background:#000;overflow:hidden;border-radius:14px;touch-action:none}
+.stage img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none}
+#frame{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.55);border-radius:4px;pointer-events:none}
+.ctl{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}
+.ctl button{padding:12px 0;border:1px solid var(--bd);background:#fff;border-radius:10px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid figure{margin:0;background:#fff;border-radius:10px;overflow:hidden;font-size:11px;color:var(--mu)}
+.grid img{width:100%;aspect-ratio:3.45/4.45;object-fit:cover;display:block}
+.grid figcaption{padding:4px 6px;word-break:break-all}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .3s;max-width:90vw;text-align:center;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+.back{background:none;border:0;color:var(--p);font-size:15px;padding:4px 0;margin-bottom:8px}
+.ident h2{margin:0 0 4px;font-size:22px}
+.ident p{margin:3px 0;color:var(--mu);font-size:15px}
+.ident .c{font-size:18px;font-weight:700;color:var(--p)}
+.muted{color:var(--mu);font-size:13px;line-height:1.4}
+#bValid{font-size:19px;font-weight:700;padding:18px;margin-top:10px;position:sticky;bottom:0;z-index:5;box-shadow:0 -6px 14px rgba(0,0,0,.15)}
+.stage{height:50vh !important}
+body{font-size:18px}
+header h1{font-size:24px}
+nav button{font-size:17px;padding:13px 4px}
+.btn{font-size:19px;padding:17px 16px;margin-top:10px;border-radius:12px}
+input[type=search],input[type=text],select{font-size:19px;padding:15px 14px}
+.card{padding:16px}
+.stu{font-size:18px;padding:16px 14px;margin-bottom:10px}
+.stu .n{font-size:20px}
+.num{font-size:16px;padding:4px 9px}
+.badge{font-size:15px;padding:6px 10px}
+.kpi b{font-size:28px}
+.kpi span{font-size:15px}
+.muted{font-size:16px}
+.back{font-size:19px}
+.ident h2{font-size:30px}
+.ident p{font-size:19px}
+.ident .c{font-size:23px}
+.ctl button{padding:18px 0;font-size:24px}
+#bValid{font-size:23px;padding:24px}
+.grid figcaption{font-size:14px}
+#toast{font-size:18px}
+
+:root{--p:#7d2ae8;--ok:#16a34a}
+body{background:#f7f5ff}
+header{background:linear-gradient(135deg,#7d2ae8,#00b8c4)}
+.hero{background:linear-gradient(135deg,#7d2ae8 0%,#c026d3 50%,#00b8c4 100%);color:#fff;border-radius:22px;padding:20px 18px;margin-bottom:6px;box-shadow:0 10px 24px rgba(125,42,232,.25)}
+.hero .hello{font-size:18px;opacity:.9}
+.hero h2{margin:2px 0 14px;font-size:27px;font-weight:800}
+.hero .kpi div{background:rgba(255,255,255,.2);color:#fff;border-radius:14px;padding:10px 4px}
+.hero .kpi b{color:#fff}
+.hero .kpi span{color:rgba(255,255,255,.92)}
+.sec{font-size:20px;margin:20px 4px 10px;font-weight:800;color:#2a1f4a}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.tile{background:#fff;border:0;border-radius:18px;padding:16px 14px;text-align:left;box-shadow:0 4px 14px rgba(40,20,80,.08);display:flex;flex-direction:column;gap:8px;min-height:124px;font:inherit;color:var(--tx)}
+.tile .ico{width:50px;height:50px;border-radius:14px;background:#f1e8ff;display:flex;align-items:center;justify-content:center;font-size:27px}
+.tile b{font-size:18px;display:block}
+.tile small{font-size:14px;color:var(--mu);line-height:1.3}
+.tile.big{grid-column:1/3;background:linear-gradient(135deg,#ff6b6b,#ff9f43);color:#fff;flex-direction:row;align-items:center;min-height:100px}
+.tile.big .ico{background:rgba(255,255,255,.25)}
+.tile.big small{color:rgba(255,255,255,.95)}
+.tile.big b{font-size:23px}
+#classes .card{border-radius:18px;padding:16px;margin-bottom:10px;box-shadow:0 4px 14px rgba(40,20,80,.08)}
+.settings summary{font-weight:800;font-size:20px;cursor:pointer;list-style:none;padding:4px 2px}
+.settings .set{margin-top:12px}
+.settings label{display:block;font-weight:700;margin:14px 0 6px;color:#2a1f4a}
+
+/* Espacements resserrés */
+body{line-height:1.25}
+main{padding:8px 10px}
+.card{margin-bottom:8px;padding:12px}
+.btn{margin-top:6px;padding:14px 14px}
+.hero{padding:14px 16px;margin-bottom:2px}
+.hero h2{margin:0 0 10px;font-size:24px}
+.hero .hello{line-height:1.1}
+.sec{margin:12px 4px 6px;font-size:18px}
+.tiles{gap:8px;margin-bottom:6px}
+.tile{padding:12px;min-height:0;gap:4px}
+.tile .ico{width:42px;height:42px;font-size:23px}
+.tile.big{min-height:0;padding:12px 14px}
+.tile small{line-height:1.2}
+.stu{padding:12px;margin-bottom:6px}
+.stu .n{line-height:1.2}
+.kpi{margin-bottom:0}
+.kpi div{padding:8px 4px}
+#classes .card{padding:12px;margin-bottom:6px}
+.bar{margin:4px 0 0}
+.settings summary{padding:2px}
+.settings .set{margin-top:6px}
+.settings label{margin:8px 0 4px}
+.muted{line-height:1.25}
+.ident h2{margin:0 0 2px}
+.ident p{margin:1px 0}
+.back{margin-bottom:4px}
+select,input[type=text],input[type=search]{margin-bottom:6px}
+p{margin:4px 0}
+.stage{margin-bottom:4px}
+.ctl{margin-top:6px}
+#faceMsg{margin:4px 0 0 !important}
+header{padding:10px 14px;gap:6px}
+nav button{padding:10px 4px}
+.grid{gap:6px}
+
+/* Couleur dominante (environ 80 % de l'écran) */
+body{background:linear-gradient(170deg,#7d2ae8 0%,#c026d3 42%,#0ea5b7 100%);color:#fff}
+main{background:transparent}
+header{background:linear-gradient(135deg,#4c1d95,#7d2ae8 55%,#0891b2)}
+nav button{background:rgba(255,255,255,.2);color:#fff}
+nav button.on{background:#fff;color:#7d2ae8}
+.hero{background:linear-gradient(135deg,#4c1d95 0%,#a21caf 55%,#0e7490 100%)}
+.hero .kpi div{background:rgba(255,255,255,.22)}
+.sec{color:#fff}
+.card{background:rgba(255,255,255,.16);color:#fff;box-shadow:0 6px 18px rgba(30,0,60,.22);border:1px solid rgba(255,255,255,.2)}
+.card b,.card label,.settings label{color:#fff}
+.muted,.card .muted{color:rgba(255,255,255,.9)}
+.btn{background:#2e1065;color:#fff}
+.btn.s{background:#fff;color:#6d28d9}
+.btn.w{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.45)}
+.btn.g{background:#059669}
+.tile{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;box-shadow:0 8px 20px rgba(30,0,60,.3)}
+.tile:nth-child(2){background:linear-gradient(135deg,#db2777,#f472b6)}
+.tile:nth-child(3){background:linear-gradient(135deg,#0891b2,#22d3ee)}
+.tile:nth-child(4){background:linear-gradient(135deg,#4f46e5,#818cf8)}
+.tile .ico{background:rgba(255,255,255,.25)}
+.tile small{color:rgba(255,255,255,.92)}
+.tile.big{background:linear-gradient(135deg,#f97316,#facc15);color:#2e1065}
+.tile.big small{color:#3b0764}
+.tile.big .ico{background:rgba(255,255,255,.45)}
+.stu{background:rgba(255,255,255,.18);color:#fff}
+.stu small{color:rgba(255,255,255,.9)}
+.badge{background:rgba(255,255,255,.25);color:#fff}
+.badge.ok{background:#34d399;color:#052e16}
+.num{background:#fff;color:#6d28d9}
+.bar{background:rgba(255,255,255,.3)}
+.bar i{background:#34d399}
+.kpi span{color:rgba(255,255,255,.92)}
+#classes .card{background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.1))}
+.back{color:#fff}
+.ident p{color:rgba(255,255,255,.92)}
+.ident .c{color:#fde68a}
+.settings summary{color:#fff}
+input[type=text],input[type=search],select{color:#2e1065}
+#toast{background:#2e1065}
+
+/* Palette finale : bleu 60 %, blanc 30 %, blanc en accent 10 % */
+body{background:#2563eb !important;color:#fff !important}
+main{background:transparent}
+header{background:#1e40af !important;color:#fff}
+header h1{color:#fff}
+nav button{background:rgba(255,255,255,.18);color:#fff}
+nav button.on{background:#fff;color:#1e40af}
+.hero{background:#1e40af !important;color:#fff;box-shadow:0 8px 20px rgba(15,23,42,.25)}
+.hero .kpi div{background:rgba(255,255,255,.16)}
+.hero .kpi b,.hero .kpi span{color:#fff}
+.sec{color:#fff}
+.card{background:#fff !important;color:#1e3a8a !important;border:0;box-shadow:0 4px 14px rgba(15,23,42,.15)}
+.card b,.card label,.settings label{color:#1e3a8a}
+.muted,.card .muted{color:rgba(30,58,138,.8)}
+.settings summary{color:#1e3a8a}
+.btn{background:#fff !important;color:#1e40af !important;border:0}
+.btn.s{background:rgba(255,255,255,.2) !important;color:#fff !important;border:1px solid rgba(255,255,255,.6)}
+.btn.w{background:#fff !important;color:#1e40af !important;border:1px solid #93c5fd}
+.btn.g{background:#fff !important;color:#1e40af !important}
+.tiles .tile,.tile{background:#fff !important;color:#1e3a8a !important;box-shadow:0 6px 16px rgba(15,23,42,.18)}
+.tile .ico{background:#dbeafe !important}
+.tile small{color:rgba(30,58,138,.8)}
+.tile.big{background:#1e40af !important;color:#fff !important}
+.tile.big .ico{background:rgba(255,255,255,.2) !important}
+.tile.big small{color:#fff}
+.tile.big b{color:#fff}
+.stu{background:#eff6ff;color:#1e3a8a}
+.stu small{color:rgba(30,58,138,.75)}
+.badge{background:#dbeafe;color:#1e40af}
+.badge.ok{background:#1e40af;color:#fff}
+.num{background:#1e40af;color:#fff}
+.bar{background:#dbeafe}
+.bar i{background:#2563eb}
+.kpi span{color:rgba(255,255,255,.95)}
+#classes .card{background:#fff !important}
+.back{color:#fff}
+.ident p{color:#1e3a8a}
+.ident .c{color:#1e40af}
+.ident h2{color:#1e3a8a}
+input[type=text],input[type=search],select{color:#1e3a8a;background:#fff}
+#toast{background:#1e3a8a}
+.grid figure{background:#fff;color:#1e3a8a}
+
+/* Textes posés directement sur le fond bleu : blancs */
+.muted{color:#fff !important}
+.card .muted,#folderInfo{color:rgba(30,58,138,.85) !important}
+#pInfo,#faceMsg,#faireList>.muted{color:#fff !important}
+#pGrid>p{grid-column:1/-1}
+.ttl{color:#fff;font-size:26px;font-weight:800;margin:4px 0 12px}
+#faireList{max-height:calc(100dvh - 300px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px}
+.stu-row{display:flex;gap:8px;align-items:stretch;margin-bottom:6px}
+.stu-name{flex:1;margin:0}
+.gal{flex:0 0 auto;border:0;border-radius:12px;background:#fff;color:#1e40af;font-size:24px;padding:0 14px}
+.hbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hbtns{display:flex;gap:6px}
+html.rot body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);overflow:hidden}
+.home{background:#fff;color:#1e40af;border:0;border-radius:10px;padding:8px 12px;font-size:16px;font-weight:700;white-space:nowrap}
+#eeList{max-height:calc(100dvh - 470px);overflow-y:auto;padding-right:4px;margin-bottom:6px}
+.stu.sel{outline:3px solid #1e40af;background:#dbeafe}
+</style>
+</head>
+<body>
+<header>
+  <div class="hbar"><h1>📷 Photos scolaires</h1><div class="hbtns"><button class="home" onclick="go('list')" aria-label="Retour à la page d'accueil">🏠 Accueil</button><button class="home" id="rotBtn" onclick="toggleRot()">⟳ ROTATION</button></div></div>
+  <nav>
+    <button id="n-list" class="on" onclick="go('list')">Élèves</button>
+    <button id="n-taillees" onclick="go('photos','taillees')">Taillées</button>
+    <button id="n-completes" onclick="go('photos','completes')">Complètes</button>
+  </nav>
+</header>
+
+<main>
+  <section id="v-list" class="v on">
+    <div class="hero">
+      <div class="hello">Bonjour 👋</div>
+      <h2>Prêts à photographier ?</h2>
+      <div class="kpi" id="kpi"></div>
+    </div>
+
+    <h3 class="sec">Que voulez-vous faire ?</h3>
+    <div class="tiles">
+      <button class="tile big" onclick="startFaire()">
+        <span class="ico">📸</span>
+        <div><b>FAIRE PHOTO</b><small>Photographier les élèves d'une classe</small></div>
+      </button>
+      <button class="tile" onclick="go('prom')">
+        <span class="ico">🏫</span>
+        <div><b>CRÉER PROM/CLASSE</b><small>Promotion et classes</small></div>
+      </button>
+      <button class="tile" onclick="go('menuIns')">
+        <span class="ico">➕</span>
+        <div><b>Inscrire / Importer</b><small>Élèves et listes</small></div>
+      </button>
+      <button class="tile" onclick="go('menuExp')">
+        <span class="ico">📤</span>
+        <div><b>Exporter</b><small>Classe ou liste</small></div>
+      </button>
+    </div>
+
+    <h3 class="sec">Mes classes</h3>
+    <div id="classes"></div>
+
+    <h3 class="sec">Élèves</h3>
+    <div class="card">
+      <select id="fCls" onchange="renderList()" style="margin-bottom:8px"></select>
+      <input type="text" id="mat" placeholder="Matricule (saisi ou scanné)" autocomplete="off" inputmode="text" oninput="matChanged()" style="margin-bottom:8px">
+      <input type="search" id="q" placeholder="Rechercher un nom, un prénom ou un matricule…" oninput="renderList()">
+    </div>
+    <div id="list"></div>
+
+    <details class="card settings">
+      <summary>⚙️ Réglages</summary>
+      <div class="set">
+        <label>Emplacement d'enregistrement</label>
+        <select id="stoSel" onchange="setStorage(this.value)"></select>
+        <button class="btn s" onclick="chooseFolder()">📁 Choisir le dossier PHOTOS SCOLAIRES</button>
+        <p class="muted" id="folderInfo"></p>
+        <button class="btn w" onclick="resetAll()">Vider la liste des élèves</button>
+      </div>
+    </details>
+  </section>
+
+  <section id="v-menuIns" class="v">
+    <button class="back" onclick="go('list')">← Retour</button>
+    <h2 class="ttl">Inscrire / Importer</h2>
+    <div class="tiles">
+      <button class="tile" onclick="go('ins')">
+        <span class="ico">➕</span>
+        <div><b>Inscrire un élève</b><small>Matricule, nom et prénoms</small></div>
+      </button>
+      <button class="tile" onclick="go('imp')">
+        <span class="ico">📥</span>
+        <div><b>Importer une liste</b><small>Fichier Excel ou CSV</small></div>
+      </button>
+    </div>
+  </section>
+
+  <section id="v-ins" class="v">
+    <button class="back" onclick="go('menuIns')">← Retour</button>
+    <h2 class="ttl">Inscrire un élève</h2>
+    <div class="card">
+      <input type="text" id="insMat" placeholder="Matricule (12 à 14 caractères)" autocomplete="off" style="margin-bottom:8px">
+      <input type="text" id="insNom" placeholder="Nom" autocomplete="off" style="margin-bottom:8px">
+      <input type="text" id="insPre" placeholder="Prénoms" autocomplete="off" style="margin-bottom:8px">
+      <select id="insCls"></select>
+      <button class="btn s" onclick="addStudent()">➕ Inscrire l'élève</button>
+    </div>
+  </section>
+
+  <section id="v-imp" class="v">
+    <button class="back" onclick="go('menuIns')">← Retour</button>
+    <h2 class="ttl">Importer une liste</h2>
+    <div class="card">
+      <label>Classe de la liste (créée dans CRÉER PROM/CLASSE)</label>
+      <select id="impCls" style="margin-bottom:8px"></select>
+      <button class="btn" onclick="pickImport()">📥 Importer le fichier (Excel ou CSV)</button>
+    </div>
+  </section>
+
+  <section id="v-menuExp" class="v">
+    <button class="back" onclick="go('list')">← Retour</button>
+    <h2 class="ttl">Exporter</h2>
+    <div class="tiles">
+      <button class="tile" onclick="go('expPh')">
+        <span class="ico">📦</span>
+        <div><b>Exporter les photos</b><small>Classe, promotion ou élève</small></div>
+      </button>
+      <button class="tile" onclick="exportList()">
+        <span class="ico">📤</span>
+        <div><b>Exporter la liste</b><small>Matricule, nom, prénom</small></div>
+      </button>
+    </div>
+  </section>
+
+  <section id="v-expPh" class="v">
+    <button class="back" onclick="go('menuExp')">← Retour</button>
+    <h2 class="ttl">Exporter les photos</h2>
+    <div class="tiles">
+      <button class="tile" onclick="go('expCls')">
+        <span class="ico">🏫</span>
+        <div><b>Exporter la classe</b><small>ZIP d'une classe</small></div>
+      </button>
+      <button class="tile" onclick="go('expProm')">
+        <span class="ico">🎓</span>
+        <div><b>Exporter la promotion</b><small>ZIP de toute la promotion</small></div>
+      </button>
+      <button class="tile" onclick="go('expEl')">
+        <span class="ico">🧑</span>
+        <div><b>Exporter un élève</b><small>Sa photo taillée</small></div>
+      </button>
+    </div>
+  </section>
+
+  <section id="v-expProm" class="v">
+    <button class="back" onclick="go('expPh')">← Retour</button>
+    <h2 class="ttl">Exporter la promotion</h2>
+    <div class="card">
+      <label>Promotion</label>
+      <select id="epProm" onchange="renderExpProm()" style="margin-bottom:8px"></select>
+      <p class="muted" id="epInfo"></p>
+      <button class="btn g" onclick="exportPromZip()">📦 EXPORTER</button>
+    </div>
+  </section>
+
+  <section id="v-expEl" class="v">
+    <button class="back" onclick="go('expPh')">← Retour</button>
+    <h2 class="ttl">Exporter un élève</h2>
+    <div class="card">
+      <label>Promotion</label>
+      <select id="eeProm" onchange="eeSel=null;renderExpEl()" style="margin-bottom:8px"></select>
+      <label>Classe</label>
+      <select id="eeCls" onchange="eeSel=null;renderExpEl()" style="margin-bottom:8px"></select>
+      <label>Rechercher un élève</label>
+      <input type="search" id="eeSearch" placeholder="Nom ou prénom…" oninput="renderExpEl()" style="margin-bottom:8px">
+      <div id="eeList"></div>
+      <p class="muted" id="eeInfo"></p>
+      <button class="btn g" onclick="exportEleve()">🖼️ EXPORTER</button>
+    </div>
+  </section>
+
+  <section id="v-expCls" class="v">
+    <button class="back" onclick="go('expPh')">← Retour</button>
+    <h2 class="ttl">Exporter la classe</h2>
+    <div class="card">
+      <label>Promotion</label>
+      <select id="expProm" onchange="renderExpCls()" style="margin-bottom:8px"></select>
+      <label>Classe</label>
+      <select id="expCls" onchange="renderExpCls()" style="margin-bottom:8px"></select>
+      <p class="muted" id="expInfo"></p>
+      <button class="btn g" onclick="exportClassZip()">📦 EXPORTER</button>
+    </div>
+  </section>
+
+  <section id="v-prom" class="v">
+    <button class="back" onclick="go('list')">← Retour</button>
+    <h2 class="ttl">Créer promotion / classe</h2>
+    <div class="card">
+      <label>1. Nouvelle promotion (facultatif si elle existe déjà)</label>
+      <input type="text" id="newProm" placeholder="Ex. PROM 2026" style="margin-bottom:8px">
+      <label>2. Promotion de la classe</label>
+      <select id="promSel" style="margin-bottom:8px"></select>
+      <label>3. Nouvelle classe (facultatif)</label>
+      <input type="text" id="newCls2" placeholder="Ex. 3eA" style="margin-bottom:8px">
+      <button class="btn g" onclick="validateProm()">✅ VALIDER</button>
+    </div>
+    <h3 class="sec">Promotions et classes</h3>
+    <div id="promList"></div>
+  </section>
+
+  <section id="v-faire" class="v">
+    <button class="back" onclick="go('list')">← Retour</button>
+    <h2 class="ttl">Faire photo</h2>
+    <div class="card">
+      <label>Promotion</label>
+      <select id="fProm" onchange="renderFaire()" style="margin-bottom:8px"></select>
+      <label>Classe</label>
+      <select id="fClsF" onchange="renderFaire()" style="margin-bottom:8px"></select>
+    </div>
+    <div id="faireList"></div>
+  </section>
+
+  <section id="v-card" class="v">
+    <button class="back" onclick="go(faireMode ? 'faire' : 'list')">← Retour</button>
+    <div class="card ident" id="ident"></div>
+    <button class="btn" id="bOpen" onclick="openCam()">📷 Ouvrir la caméra</button>
+    <button class="btn s" onclick="openGal()">🖼️ Choisir une photo du stockage</button>
+  </section>
+
+  <section id="v-edit" class="v">
+    <button class="back" onclick="go('card')">← Annuler</button>
+    <p class="ident" style="margin:0 0 8px"><b id="eName"></b></p>
+    <div class="stage" id="stage"><img id="pic" alt=""><div id="frame"></div>
+      <svg id="grid" viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2">
+        <g stroke="rgba(255,255,255,.75)" stroke-width="0.4" fill="none" vector-effect="non-scaling-stroke">
+          <line x1="33.33" y1="0" x2="33.33" y2="100" vector-effect="non-scaling-stroke"/>
+          <line x1="66.67" y1="0" x2="66.67" y2="100" vector-effect="non-scaling-stroke"/>
+          <line x1="0" y1="33.33" x2="100" y2="33.33" vector-effect="non-scaling-stroke"/>
+          <line x1="0" y1="66.67" x2="100" y2="66.67" vector-effect="non-scaling-stroke"/>
+          <line x1="50" y1="0" x2="50" y2="100" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+        </g>
+      </svg></div>
+    <button class="btn s" id="gridBtn" onclick="toggleGrid()" style="margin:6px 0 0;padding:8px">▦ Masquer la grille</button>
+    <p class="muted" id="faceMsg" style="margin:6px 0 0"></p>
+    <div class="ctl">
+      <button onclick="zoomC(1/1.15)" aria-label="Dézoomer">－</button>
+      <button onclick="zoomC(1.15)" aria-label="Zoomer">＋</button>
+      <button onclick="nudge(10,0)" aria-label="Déplacer à gauche">◀</button>
+      <button onclick="nudge(0,10)" aria-label="Déplacer en haut">▲</button>
+      <button onclick="nudge(0,-10)" aria-label="Déplacer en bas">▼</button>
+      <button onclick="nudge(-10,0)" aria-label="Déplacer à droite">▶</button>
+    </div>
+    <button class="btn g" id="bValid" onclick="validate()">✅ VALIDER ET ENREGISTRER</button>
+    <p class="muted" style="margin-top:8px">Cadrez la tête : visage centré, cou et épaules visibles. Faites glisser ou pincez l'image pour ajuster.</p>
+    <button class="btn w" onclick="$('#fCam').click()">Reprendre la photo</button>
+    <button class="btn w" onclick="$('#fGal').click()">🖼️ Choisir dans le stockage</button>
+  </section>
+
+  <section id="v-photos" class="v">
+    <button class="btn s" onclick="chooseFolder()" style="margin-top:0">📁 Choisir le dossier PHOTOS SCOLAIRES</button>
+    <p class="muted" id="pInfo"></p>
+    <div class="grid" id="pGrid"></div>
+  </section>
+</main>
+
+<input type="file" id="fImport" accept=".csv,.xlsx" hidden onchange="importFile(this.files[0]); this.value=''">
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden onchange="photoPicked(this.files[0]); this.value=''">
+<input type="file" id="fGal" accept="image/*" hidden onchange="photoPicked(this.files[0]); this.value=''">
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const RATIO = 3.45 / 4.45, OW = 407, OH = 526, MAX_BYTES = 50000;
+let students = JSON.parse(localStorage.getItem('ps_students') || '[]');
+let cur = null, root = null, pView = 'taillees', busy = false;
+let pic = { img: null, url: null, file: null, s: 1, tx: 0, ty: 0, minS: 1, fr: null };
+
+const save = () => localStorage.setItem('ps_students', JSON.stringify(students));
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const safe = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let classList = JSON.parse(localStorage.getItem('ps_classes') || '[]');
+classList = [...new Set([...classList, ...students.map(s => s.cls)])];
+let proms = JSON.parse(localStorage.getItem('ps_proms') || '[]');
+let classProm = JSON.parse(localStorage.getItem('ps_classprom') || '{}');
+const classes = () => [...classList].sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
+const done = () => students.filter(s => s.ok).length;
+
+function toast(m) {
+  const t = $('#toast');
+  t.textContent = m; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 3000);
+}
+
+/* ---------- IndexedDB (photos, dossier choisi) ---------- */
+const DB = new Promise((res, rej) => {
+  const r = indexedDB.open('photos-scolaires', 1);
+  r.onupgradeneeded = () => { r.result.createObjectStore('photos', { keyPath: 'id' }); r.result.createObjectStore('kv', { keyPath: 'k' }); };
+  r.onsuccess = () => res(r.result);
+  r.onerror = () => rej(r.error);
+});
+async function tx(store, mode, fn) {
+  const d = await DB;
+  return new Promise((res, rej) => {
+    const t = d.transaction(store, mode);
+    const req = fn(t.objectStore(store));
+    t.oncomplete = () => res(req.result);
+    t.onerror = () => rej(t.error);
+  });
+}
+
+/* ---------- Navigation ---------- */
+function go(v, sub) {
+  document.querySelectorAll('.v').forEach(s => s.classList.remove('on'));
+  $('#v-' + v).classList.add('on');
+  ['list', 'taillees', 'completes'].forEach(k => $('#n-' + k).classList.remove('on'));
+  const nav = v === 'photos' ? (sub === 'completes' ? 'completes' : 'taillees') : 'list';
+  $('#n-' + nav).classList.add('on');
+  if (v === 'photos') { pView = sub === 'completes' ? 'completes' : 'taillees'; showPhotos(); }
+  if (v === 'list') { faireMode = false; renderAll(); }
+  if (v === 'faire') renderFaire();
+  if (v === 'ins' || v === 'imp' || v === 'prom') renderAll();
+  if (v === 'expCls') renderExpCls();
+  if (v === 'expProm') renderExpProm();
+  if (v === 'expEl') renderExpEl();
+  window.scrollTo(0, 0);
+  $('main').scrollTop = 0;
+}
+
+/* ---------- Affichage ---------- */
+function renderAll() { renderKpi(); renderSelect(); renderImp(); renderProm(); renderClasses(); renderList(); renderStorage(); folderInfo(); }
+function renderImp() {
+  const s = $('#impCls'), v = s.value;
+  s.innerHTML = '<option value="">— Choisir la classe créée —</option>' + classes().map(c => `<option>${esc(c)}</option>`).join('');
+  s.value = v;
+  const ic = $('#insCls'), iv = ic.value;
+  const opts = classes().map(c => `<option>${esc(c)}</option>`).join('');
+  ic.innerHTML = '<option value="">— Choisir la classe —</option>' + opts;
+  ic.value = iv;
+}
+function renderKpi() {
+  const t = students.length, d = done();
+  $('#kpi').innerHTML = `<div><b>${t}</b><span>Total</span></div><div><b>${d}</b><span>Photographiés</span></div><div><b>${t - d}</b><span>Restants</span></div>`;
+}
+function renderSelect() {
+  const sel = $('#fCls'), v = sel.value;
+  sel.innerHTML = '<option value="">Toutes les classes</option>' + classes().map(c => `<option>${esc(c)}</option>`).join('');
+  sel.value = v;
+}
+function renderClasses() {
+  $('#classes').innerHTML = classes().map(c => {
+    const L = students.filter(s => s.cls === c), d = L.filter(s => s.ok).length;
+    const p = L.length ? Math.round(d * 100 / L.length) : 0;
+    return `<button class="card" style="display:block;width:100%;text-align:left;border:0;font-size:15px" onclick="selectClass(this.dataset.c)" data-c="${esc(c)}"><small>${esc(classProm[c] || 'Sans promotion')}</small><br><b>${esc(c)}</b> — ${d}/${L.length} photographiés<div class="bar"><i style="width:${p}%"></i></div></button>`;
+  }).join('');
+}
+function renderList() {
+  const c = $('#fCls').value, q = norm($('#q').value);
+  const L = students
+    .filter(s => (!c || s.cls === c) && (!q || norm(s.nom + ' ' + s.pre + ' ' + s.num).includes(q)))
+    .sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.pre.localeCompare(b.pre, 'fr'));
+  $('#list').innerHTML = L.length
+    ? L.map(s => `<button class="stu" onclick="openCard('${s.id}')"><div><div class="n"><span class="num">${esc(s.num)}</span>${esc(s.nom)} ${esc(s.pre)}</div><small>${esc(s.cls)}</small></div><span class="badge ${s.ok ? 'ok' : ''}">${s.ok ? '✓ Photographié' : 'À photographier'}</span></button>`).join('')
+    : '<p class="muted">Aucun élève. Importez une liste (.xlsx ou .csv) avec les colonnes NOM, PRÉNOMS et CLASSE.</p>';
+}
+function folderInfo() {
+  const t = storeMode === 'picker'
+    ? (root ? 'Dossier : PHOTOS SCOLAIRES (enregistrement direct)' : 'Dossier non choisi : touchez « Choisir le dossier »')
+    : storeMode === 'share'
+      ? 'Enregistrement par Partager : vous choisissez l’emplacement (mémoire interne ou carte SD) à chaque photo'
+      : 'Enregistrement dans la mémoire interne (Téléchargements)';
+  $('#folderInfo').textContent = t;
+}
+let storeMode = localStorage.getItem('ps_storage') || 'download';
+function renderStorage() {
+  const opts = [['download', 'Mémoire interne (Téléchargements)']];
+  if (window.showDirectoryPicker) opts.push(['picker', 'Dossier choisi (PHOTOS SCOLAIRES)']);
+  let canShare = false;
+  try { canShare = !!navigator.canShare && navigator.canShare({ files: [new File([''], 'test.jpg', { type: 'image/jpeg' })] }); } catch (e) {}
+  if (canShare) opts.push(['share', 'Carte SD ou autre emplacement (Partager)']);
+  if (!opts.some(o => o[0] === storeMode)) storeMode = 'download';
+  $('#stoSel').innerHTML = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  $('#stoSel').value = storeMode;
+}
+function setStorage(v) {
+  storeMode = v;
+  localStorage.setItem('ps_storage', v);
+  if (v === 'picker' && !root) chooseFolder();
+  folderInfo();
+}
+async function shareFiles(items) {
+  const files = items.map(i => new File([i.blob], i.name, { type: 'image/jpeg' }));
+  await navigator.share({ files, title: 'Photos scolaires' });
+}
+
+/* ---------- Classes ---------- */
+function pickImport() {
+  if (!$('#impCls').value) { toast('Créez d’abord la classe, puis choisissez-la'); return; }
+  $('#fImport').click();
+}
+function matChanged() {
+  const m = norm($('#mat').value).replace(/\s+/g, '');
+  if (m.length < 12) return;
+  const s = students.find(x => norm(x.num) === m);
+  if (s) { $('#mat').value = ''; openCard(s.id); }
+  else if (m.length >= 14) toast('Matricule introuvable dans les listes importées');
+}
+function selectClass(c) {
+  $('#fCls').value = c;
+  renderList();
+  $('#list').scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ---------- Export d'une classe ---------- */
+function renderExpCls() {
+  const pS = $('#expProm'), pv = pS.value;
+  pS.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
+  if (proms.includes(pv)) pS.value = pv;
+  const prom = pS.value;
+  const cS = $('#expCls'), cv = cS.value;
+  const cl = classes().filter(c => !prom || classProm[c] === prom);
+  cS.innerHTML = cl.map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">Aucune classe</option>';
+  if (cl.includes(cv)) cS.value = cv;
+  const c = cS.value;
+  const n = students.filter(s => s.cls === c && s.ok).length;
+  $('#expInfo').textContent = c ? `${n} photo(s) à exporter pour ${c}` : 'Créez d’abord une promotion et une classe.';
+}
+
+/* ---------- Promotions et classes ---------- */
+function renderProm() {
+  $('#promSel').innerHTML = proms.length
+    ? proms.map(p => `<option>${esc(p)}</option>`).join('')
+    : '<option value="">— Créez d’abord une promotion —</option>';
+  const cur = $('#promSel').value;
+  if (cur) $('#promSel').value = cur;
+  $('#promList').innerHTML = proms.length
+    ? proms.map(p => {
+        const cs = classes().filter(c => classProm[c] === p);
+        return `<div class="card"><b>${esc(p)}</b><br><small>${cs.length ? cs.map(c => esc(c)).join(' · ') : 'Aucune classe'}</small></div>`;
+      }).join('')
+    : '<p class="muted">Aucune promotion créée.</p>';
+}
+async function validateProm() {
+  const newP = $('#newProm').value.trim(), newC = $('#newCls2').value.trim();
+  if (!newP && !newC) { toast('Saisissez une promotion ou une classe'); return; }
+  let p = $('#promSel').value;
+  if (newP) {
+    if (proms.some(x => norm(x) === norm(newP))) { toast('Cette promotion existe déjà'); return; }
+    proms.push(newP);
+    localStorage.setItem('ps_proms', JSON.stringify(proms));
+    p = newP;
+    $('#newProm').value = '';
+    toast(`Promotion ${newP} validée`);
+  }
+  if (newC) {
+    if (!p) { toast('Choisissez d’abord une promotion pour cette classe'); return; }
+    if (classes().some(x => norm(x) === norm(newC))) { toast('Cette classe existe déjà'); return; }
+    classList.push(newC);
+    classProm[newC] = p;
+    localStorage.setItem('ps_classes', JSON.stringify(classList));
+    localStorage.setItem('ps_classprom', JSON.stringify(classProm));
+    $('#newCls2').value = '';
+    if (root) { try { await ensureClassFolders(newC); } catch (e) { /* dossier créé plus tard */ } }
+    toast(`Classe ${newC} validée dans ${p}`);
+  }
+  renderAll();
+  if (p) $('#promSel').value = p;
+}
+
+/* ---------- Inscription manuelle ---------- */
+function toggleIns() { go('ins'); }
+async function addStudent() {
+  const num = $('#insMat').value.trim().replace(/\s+/g, '');
+  const nom = $('#insNom').value.trim(), pre = $('#insPre').value.trim();
+  const cls = $('#insCls').value;
+  if (!cls) { toast('Choisissez la classe de l’élève'); return; }
+  if (num.length < 12 || num.length > 14) { toast('Le matricule doit compter 12 à 14 caractères'); return; }
+  if (!nom || !pre) { toast('Saisissez le nom et les prénoms'); return; }
+  if (students.some(s => norm(s.num) === norm(num))) { toast('Ce matricule existe déjà'); return; }
+  students.push({ id: uid(), num, nom, pre, cls, ok: false, file: '' });
+  save();
+  ['#insMat', '#insNom', '#insPre'].forEach(i => { $(i).value = ''; });
+  renderAll();
+  toast(`${nom} ${pre} inscrit(e) en ${cls}`);
+}
+
+/* ---------- FAIRE PHOTO ---------- */
+let faireMode = false, faireSel = null;
+function startFaire() { faireMode = true; faireSel = null; go('faire'); }
+function pickFaire(id) { faireSel = faireSel === id ? null : id; renderFaire(); }
+function openFaireCam(id) { cur = students.find(x => x.id === id); if (cur) openCam(); }
+function openFaireGal(id) { cur = students.find(x => x.id === id); if (cur) openGal(); }
+function renderFaire() {
+  const pSel = $('#fProm'), pv = pSel.value;
+  pSel.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
+  if (proms.includes(pv)) pSel.value = pv;
+  const prom = pSel.value;
+  const cSel = $('#fClsF'), cv = cSel.value;
+  const cl = classes().filter(c => !prom || classProm[c] === prom);
+  cSel.innerHTML = cl.map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">Aucune classe</option>';
+  if (cl.includes(cv)) cSel.value = cv;
+  const c = cSel.value;
+  if (!c) { $('#faireList').innerHTML = '<p class="muted">Créez d’abord une promotion et une classe dans CRÉER PROM/CLASSE.</p>'; return; }
+  const q = '';
+  const all = students.filter(s => s.cls === c);
+  const L = all
+    .filter(s => !q || norm(s.nom + ' ' + s.pre + ' ' + s.num).includes(q))
+    .sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.pre.localeCompare(b.pre, 'fr'));
+  const d = all.filter(s => s.ok).length;
+  $('#faireList').innerHTML = `<p class="muted">${d}/${all.length} photographiés</p>` + (L.length
+    ? L.map(s => `<div class="stu-row">
+        <button class="stu stu-name" onclick="openFaireCam('${s.id}')">
+          <div><div class="n"><span class="num">${esc(s.num)}</span>${esc(s.nom)} ${esc(s.pre)}</div></div>
+          <span class="badge ${s.ok ? 'ok' : ''}">${s.ok ? '✓' : '📷'}</span>
+        </button>
+        <button class="gal" onclick="openFaireGal('${s.id}')" aria-label="Choisir une photo du stockage">🖼️</button>
+      </div>`).join('')
+    : '<p class="muted">Aucun élève trouvé.</p>');
+}
+
+/* ---------- ZIP de la classe ---------- */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(u8) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function buildZip(files) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  let offset = 0;
+  for (const f of files) {
+    const nameB = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+    lh.setUint16(8, 0, true); lh.setUint16(10, 0, true); lh.setUint16(12, 0x21, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true);
+    lh.setUint16(26, nameB.length, true); lh.setUint16(28, 0, true);
+    parts.push(lh, nameB, f.data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true);
+    ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true); ch.setUint16(12, 0, true); ch.setUint16(14, 0x21, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true);
+    ch.setUint16(28, nameB.length, true); ch.setUint16(30, 0, true); ch.setUint16(32, 0, true);
+    ch.setUint16(34, 0, true); ch.setUint16(36, 0, true); ch.setUint32(38, 0, true); ch.setUint32(42, offset, true);
+    central.push(ch, nameB);
+    offset += 30 + nameB.length + size;
+  }
+  const cdSize = central.reduce((a, p) => a + p.byteLength, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end], { type: 'application/zip' });
+}
+async function getDirIfAny() {
+  if (!window.showDirectoryPicker) return null;
+  try { return await showDirectoryPicker({ mode: 'readwrite' }); }
+  catch (e) { if (e.name !== 'AbortError') toast('Sélection impossible : ' + e.message); return undefined; }
+}
+async function taillees(pred) {
+  return (await tx('photos', 'readonly', s => s.getAll())).filter(r => r.taillee && pred(r));
+}
+async function deliverFile(dir, blob, name, label) {
+  if (dir) {
+    const f = await dir.getFileHandle(name, { create: true });
+    const w = await f.createWritable(); await w.write(blob); await w.close();
+    toast(`${name} enregistré${label}`);
+    return;
+  }
+  const file = new File([blob], name, { type: blob.type || 'application/octet-stream' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    await navigator.share({ files: [file], title: name });
+    toast(`${name}${label}`);
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  toast(`${name} téléchargé${label}`);
+}
+async function exportClassZip() {
+  const c = $('#expCls').value;
+  if (!c) { toast('Choisissez d’abord une promotion et une classe'); return; }
+  const dir = await getDirIfAny(); if (dir === undefined) return;
+  try {
+    const recs = await taillees(r => r.cls === c);
+    if (!recs.length) { toast('Aucune photo taillée pour cette classe'); return; }
+    const files = await Promise.all(recs.map(async r => ({ name: r.file + '.jpg', data: new Uint8Array(await r.taillee.arrayBuffer()) })));
+    await deliverFile(dir, buildZip(files), classFolder(c) + '.zip', ` (${recs.length} photo(s))`);
+  } catch (e) { toast(e.name === 'AbortError' ? 'Enregistrement annulé' : 'Erreur : ' + e.message); }
+}
+async function exportPromZip() {
+  const p = $('#epProm').value;
+  if (!p) { toast('Choisissez d’abord une promotion'); return; }
+  const dir = await getDirIfAny(); if (dir === undefined) return;
+  try {
+    const recs = await taillees(r => classProm[r.cls] === p);
+    if (!recs.length) { toast('Aucune photo taillée dans cette promotion'); return; }
+    const files = await Promise.all(recs.map(async r => ({ name: classFolder(r.cls) + '/' + r.file + '.jpg', data: new Uint8Array(await r.taillee.arrayBuffer()) })));
+    await deliverFile(dir, buildZip(files), classFolder(p) + '.zip', ` (${recs.length} photo(s))`);
+  } catch (e) { toast(e.name === 'AbortError' ? 'Enregistrement annulé' : 'Erreur : ' + e.message); }
+}
+async function exportEleve() {
+  const id = eeSel;
+  if (!id) { toast('Choisissez d’abord un élève'); return; }
+  const dir = await getDirIfAny(); if (dir === undefined) return;
+  try {
+    const [r] = await taillees(x => x.id === id);
+    if (!r) { toast('Aucune photo taillée pour cet élève'); return; }
+    await deliverFile(dir, r.taillee, r.file + '.jpg', '');
+  } catch (e) { toast(e.name === 'AbortError' ? 'Enregistrement annulé' : 'Erreur : ' + e.message); }
+}
+function renderExpProm() {
+  const pS = $('#epProm'), pv = pS.value;
+  pS.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
+  if (proms.includes(pv)) pS.value = pv;
+  const p = pS.value;
+  const n = students.filter(s => classProm[s.cls] === p && s.ok).length;
+  $('#epInfo').textContent = p ? `${n} photo(s) dans la promotion ${p}` : 'Créez d’abord une promotion.';
+}
+let eeSel = null;
+function renderExpEl() {
+  const pS = $('#eeProm'), pv = pS.value;
+  pS.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
+  if (proms.includes(pv)) pS.value = pv;
+  const prom = pS.value;
+  const cS = $('#eeCls'), cv = cS.value;
+  const cl = classes().filter(c => !prom || classProm[c] === prom);
+  cS.innerHTML = cl.map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">Aucune classe</option>';
+  if (cl.includes(cv)) cS.value = cv;
+  const c = cS.value;
+  const q = norm($('#eeSearch').value);
+  const all = students.filter(s => s.cls === c);
+  if (eeSel && !all.some(s => s.id === eeSel)) eeSel = null;
+  const L = all
+    .filter(s => !q || norm(s.nom + ' ' + s.pre + ' ' + s.num).includes(q))
+    .sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.pre.localeCompare(b.pre, 'fr'));
+  $('#eeList').innerHTML = L.length
+    ? L.map(s => `<button class="stu ${eeSel === s.id ? 'sel' : ''}" onclick="pickEe('${s.id}')">
+        <div><div class="n"><span class="num">${esc(s.num)}</span>${esc(s.nom)} ${esc(s.pre)}</div></div>
+        <span class="badge ${eeSel === s.id ? 'ok' : ''}">${eeSel === s.id ? '✓ Choisi' : (s.ok ? 'Photo prête' : 'Pas photographié')}</span>
+      </button>`).join('')
+    : '<p class="muted">Aucun élève trouvé.</p>';
+  const sel = all.find(x => x.id === eeSel);
+  $('#eeInfo').textContent = sel
+    ? `Sélectionné : ${sel.nom} ${sel.pre}${sel.ok ? '' : ' (pas encore photographié)'}`
+    : 'Touchez le nom d’un élève pour le sélectionner.';
+}
+function pickEe(id) { eeSel = eeSel === id ? null : id; renderExpEl(); }
+
+/* ---------- Export ---------- */
+function exportList() {
+  const c = $('#fCls').value;
+  const L = students
+    .filter(s => !c || s.cls === c)
+    .sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.pre.localeCompare(b.pre, 'fr'));
+  if (!L.length) { toast('Aucun élève à exporter'); return; }
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = ['NUMERO MATRICULE;NOM;PRENOM', ...L.map(s => [s.num, s.nom, s.pre].map(q).join(';'))];
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `liste-eleves${c ? ' - ' + classFolder(c) : ''}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  toast(`${L.length} élève(s) exporté(s)`);
+}
+
+/* ---------- Import ---------- */
+async function importFile(f) {
+  if (!f) return;
+  const impClass = $('#impCls').value.trim();
+  if (!impClass) { toast('Créez d’abord la classe, puis choisissez-la'); return; }
+  try {
+    const rows = (/\.xlsx$/i.test(f.name) ? await readXlsx(await f.arrayBuffer()) : parseCSV(await f.text()))
+      .filter(r => r.some(x => String(x).trim() !== ''));
+    const h = rows[0].map(x => norm(x).replace(/\s+/g, ''));
+    const find = k => h.findIndex(x => k.includes(x));
+    const iN = find(['nom']), iP = find(['prenoms', 'prenom']), iC = find(['classe']);
+    const iNo = find(['matricule', 'numeromatricule', 'numero', 'num', 'n', 'n°', 'no']);
+    if (iN < 0 || iP < 0 || (iC < 0 && !impClass)) throw new Error('colonnes NOM et PRÉNOMS introuvables');
+    let add = 0;
+    for (const r of rows.slice(1)) {
+      const nom = String(r[iN] ?? '').trim(), pre = String(r[iP] ?? '').trim(), cls = impClass || String(r[iC] ?? '').trim();
+      if (!nom) continue;
+      if (students.some(s => s.nom === nom && s.pre === pre && s.cls === cls)) continue;
+      const num = String(r[iNo] ?? '').trim() || String(students.filter(s => s.cls === cls).length + 1);
+      students.push({ id: uid(), num, nom, pre, cls, ok: false, file: '' });
+      add++;
+    }
+    save(); renderAll();
+    if (impClass) { $('#fCls').value = impClass; renderList(); }
+    toast(`${add} élève(s) importé(s)`);
+  } catch (e) {
+    toast('Import impossible : ' + e.message);
+  }
+}
+function parseCSV(t) {
+  t = t.replace(/^\uFEFF/, '');
+  const first = t.split(/\r?\n/)[0];
+  const sep = first.split(';').length > first.split(',').length ? ';' : ',';
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) {
+      if (c === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+      else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === sep) { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && t[i + 1] === '\n') i++;
+      row.push(cell); rows.push(row); row = []; cell = '';
+    } else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+async function readXlsx(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), dec = new TextDecoder();
+  let e = buf.byteLength - 22;
+  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('fichier xlsx invalide');
+  const n = dv.getUint16(e + 10, true);
+  let p = dv.getUint32(e + 16, true);
+  const files = {};
+  for (let i = 0; i < n; i++) {
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+    const lo = dv.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
+    files[name] = { method, csize, start: lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true) };
+    p += 46 + nl + xl + cl;
+  }
+  const read = async name => {
+    const f = files[name]; if (!f) return null;
+    const data = u8.subarray(f.start, f.start + f.csize);
+    if (f.method === 0) return dec.decode(data);
+    const s = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Response(s).text();
+  };
+  const parse = x => new DOMParser().parseFromString(x, 'application/xml');
+  const ss = [];
+  const sx = await read('xl/sharedStrings.xml');
+  if (sx) for (const si of parse(sx).getElementsByTagName('si')) ss.push([...si.getElementsByTagName('t')].map(t => t.textContent).join(''));
+  const sheet = Object.keys(files).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort()[0];
+  if (!sheet) throw new Error('aucune feuille trouvée');
+  const doc = parse(await read(sheet));
+  const rows = [];
+  for (const r of doc.getElementsByTagName('row')) {
+    const arr = [];
+    for (const c of r.getElementsByTagName('c')) {
+      const col = c.getAttribute('r').replace(/\d+/g, '');
+      let idx = 0; for (const ch of col) idx = idx * 26 + ch.charCodeAt(0) - 64; idx--;
+      const t = c.getAttribute('t'), vEl = c.getElementsByTagName('v')[0];
+      let v;
+      if (t === 's') v = ss[+(vEl?.textContent ?? -1)];
+      else if (t === 'inlineStr') v = [...c.getElementsByTagName('t')].map(x => x.textContent).join('');
+      else v = vEl ? vEl.textContent : '';
+      arr[idx] = v ?? '';
+    }
+    rows.push(Array.from(arr, x => x ?? ''));
+  }
+  return rows;
+}
+
+/* ---------- Élève & caméra ---------- */
+function openCard(id) {
+  cur = students.find(s => s.id === id);
+  if (!cur) return;
+  $('#ident').innerHTML = `<h2>${esc(cur.nom)}</h2><p>${esc(cur.pre)}</p><p class="c">Matricule : ${esc(cur.num)} — Classe : ${esc(cur.cls)}</p><p><span class="badge ${cur.ok ? 'ok' : ''}">${cur.ok ? '✓ Photographié' : 'À photographier'}</span></p>`;
+  $('#bOpen').textContent = cur.ok ? '📷 Refaire la photo' : '📷 Ouvrir la caméra';
+  go('card');
+}
+function openGal() {
+  if (!cur) { toast('Touchez d’abord le nom de l’élève'); return; }
+  if (cur.ok && !confirm('Remplacer la photo déjà enregistrée pour cet élève ?')) return;
+  $('#fGal').click();
+}
+function openCam() {
+  if (!cur) return;
+  if (cur.ok && !confirm('Remplacer la photo déjà enregistrée pour cet élève ?')) return;
+  $('#fCam').click();
+}
+function showGrid(on) {
+  $('#grid').style.display = on ? 'block' : 'none';
+  $('#gridBtn').textContent = on ? '▦ Masquer la grille' : '▦ Afficher la grille';
+}
+function toggleGrid() { showGrid($('#grid').style.display === 'none'); }
+async function photoPicked(file) {
+  if (!file) return;
+  if (!cur) { toast('Touchez d’abord le nom de l’élève'); return; }
+  if (pic.url) URL.revokeObjectURL(pic.url);
+  pic.file = file; pic.url = URL.createObjectURL(file);
+  const im = $('#pic');
+  try {
+    await new Promise((res, rej) => { im.onload = res; im.onerror = rej; im.src = pic.url; });
+  } catch { toast('Image illisible, reprenez la photo'); return; }
+  pic.img = im;
+  $('#eName').textContent = `Mat. ${cur.num} — ${cur.nom} ${cur.pre} — ${cur.cls}`;
+  go('edit');
+  showGrid(true);
+  layoutPic();
+}
+function layoutPic() {
+  const st = $('#stage'), W = st.clientWidth, H = st.clientHeight, im = pic.img;
+  const fh = Math.min(H * 0.86, W * 0.86 / RATIO), fw = fh * RATIO;
+  pic.fr = { x: (W - fw) / 2, y: (H - fh) / 2, w: fw, h: fh };
+  Object.assign($('#frame').style, { left: pic.fr.x + 'px', top: pic.fr.y + 'px', width: fw + 'px', height: fh + 'px' });
+  im.style.width = im.naturalWidth + 'px';
+  im.style.height = im.naturalHeight + 'px';
+  pic.minS = Math.max(fw / im.naturalWidth, fh / im.naturalHeight);
+  pic.s = fh / (0.9 * im.naturalHeight);
+  pic.tx = pic.fr.x + fw / 2 - im.naturalWidth * pic.s / 2;
+  pic.ty = pic.fr.y - 0.05 * fh / 0.9;
+  clampP(); draw();
+  autoFace();
+}
+let faceApiP = null, faceApiReady = false;
+function ensureFaceApi() {
+  if (!navigator.onLine) return Promise.resolve(false);
+  if (!faceApiP) faceApiP = new Promise(res => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js';
+    s.onerror = () => res(false);
+    s.onload = () => faceapi.nets.tinyFaceDetector
+      .loadFromUri('https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights')
+      .then(() => { faceApiReady = true; res(true); })
+      .catch(() => res(false));
+    document.head.appendChild(s);
+  });
+  return faceApiP;
+}
+async function findFace(img) {
+  if ('FaceDetector' in window) {
+    try {
+      const f = await new FaceDetector({ fastMode: true, maxDetectedFaces: 1 }).detect(img);
+      if (f.length) return f[0].boundingBox;
+    } catch (e) { /* passe à l'autre détecteur */ }
+  }
+  if (faceApiReady) {
+    const d = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.5 }));
+    if (d) return { x: d.box.x, y: d.box.y, width: d.box.width, height: d.box.height };
+  }
+  return null;
+}
+async function autoFace() {
+  const img = pic.img, msg = $('#faceMsg');
+  msg.textContent = 'Centrage automatique…';
+  const ready = await ensureFaceApi();
+  if (!ready && !('FaceDetector' in window)) {
+    msg.textContent = navigator.onLine ? 'Détecteur indisponible : ajustez le cadrage' : 'Hors connexion : ajustez le cadrage';
+    return;
+  }
+  let box = null;
+  try { box = await findFace(img); } catch (e) { box = null; }
+  if (img !== pic.img) return;
+  if (!box) { msg.textContent = 'Visage non détecté : ajustez le cadrage'; return; }
+  msg.textContent = 'Visage centré automatiquement';
+  try {
+    const b = box, f = pic.fr;
+    pic.s = Math.max(pic.minS, 0.40 * f.h / b.height);
+    const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+    pic.tx = f.x + f.w / 2 - cx * pic.s;
+    pic.ty = f.y + f.h * 0.46 - cy * pic.s;
+    clampP(); draw();
+  } catch (e) { /* détection non disponible : cadrage par défaut */ }
+}
+function clampP() {
+  const im = pic.img, f = pic.fr;
+  pic.s = Math.min(pic.minS * 6, Math.max(pic.minS, pic.s));
+  const iw = im.naturalWidth * pic.s, ih = im.naturalHeight * pic.s;
+  pic.tx = Math.min(f.x, Math.max(f.x + f.w - iw, pic.tx));
+  pic.ty = Math.min(f.y, Math.max(f.y + f.h - ih, pic.ty));
+}
+function draw() {
+  pic.img.style.transform = `translate(${pic.tx}px,${pic.ty}px) scale(${pic.s})`;
+}
+function zoomAt(cx, cy, k) {
+  const ns = Math.min(pic.minS * 6, Math.max(pic.minS, pic.s * k)), r = ns / pic.s;
+  pic.tx = cx - (cx - pic.tx) * r;
+  pic.ty = cy - (cy - pic.ty) * r;
+  pic.s = ns;
+  clampP(); draw();
+}
+function zoomC(k) { if (!pic.img) return; zoomAt(pic.fr.x + pic.fr.w / 2, pic.fr.y + pic.fr.h / 2, k); }
+function nudge(dx, dy) { if (!pic.img) return; pic.tx += dx; pic.ty += dy; clampP(); draw(); }
+
+/* Glisser, pincer et molette : l'image est toujours mise à l'échelle uniformément (pas de déformation) */
+const st = $('#stage'), ptrs = new Map();
+let lastD = 0;
+st.addEventListener('pointerdown', e => {
+  st.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  lastD = 0;
+});
+st.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId);
+  if (!p || !pic.img) return;
+  const n = { x: e.clientX, y: e.clientY };
+  if (ptrs.size === 1) { pic.tx += n.x - p.x; pic.ty += n.y - p.y; clampP(); draw(); }
+  ptrs.set(e.pointerId, n);
+  if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), r = st.getBoundingClientRect();
+    if (lastD) zoomAt((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, d / lastD);
+    lastD = d;
+  }
+});
+const endPtr = e => { ptrs.delete(e.pointerId); lastD = 0; };
+st.addEventListener('pointerup', endPtr);
+st.addEventListener('pointercancel', endPtr);
+st.addEventListener('wheel', e => {
+  if (!pic.img) return;
+  e.preventDefault();
+  const r = st.getBoundingClientRect();
+  zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.1 : 1 / 1.1);
+}, { passive: false });
+
+/* ---------- Recadrage et compression ---------- */
+function cropCanvas() {
+  const f = pic.fr, c = document.createElement('canvas');
+  c.width = OW; c.height = OH;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, OW, OH);
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(pic.img, (f.x - pic.tx) / pic.s, (f.y - pic.ty) / pic.s, f.w / pic.s, f.h / pic.s, 0, 0, OW, OH);
+  return c;
+}
+async function jpegUnder(canvas, max) {
+  let b;
+  for (const q of [0.93, 0.88, 0.82, 0.75, 0.68, 0.6, 0.5, 0.42]) {
+    b = await new Promise(r => canvas.toBlob(r, 'image/jpeg', q));
+    if (b.size < max) break;
+  }
+  return b;
+}
+async function originalBlob() {
+  const MAX_FULL = 600000;
+  if (pic.file.type === 'image/jpeg' && pic.file.size < MAX_FULL) return pic.file;
+  let w = pic.img.naturalWidth, h = pic.img.naturalHeight, b = null;
+  for (let i = 0; i < 6; i++) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    c.getContext('2d').drawImage(pic.img, 0, 0, w, h);
+    b = await jpegUnder(c, MAX_FULL);
+    if (b.size < MAX_FULL) break;
+    w = Math.round(w * 0.85); h = Math.round(h * 0.85);
+  }
+  if (b.size >= MAX_FULL) throw new Error('photo complète trop lourde');
+  return b;
+}
+
+/* ---------- Nommage et doublons ---------- */
+const baseName = s => [safe(s.num), safe(s.nom).toUpperCase(), ...String(s.pre).split(/[\s,]+/).filter(Boolean).map(safe)].filter(Boolean).join('_');
+function uniqueName(s) {
+  let n = 1, c = s;
+  while (students.some(x => x.file === c && x.id !== cur.id)) c = s + '_' + (++n);
+  return c;
+}
+
+/* ---------- Dossiers ---------- */
+const classFolder = cls => String(cls).replace(/[\\/:*?"<>|]/g, '-').trim() || 'Sans classe';
+async function ensureClassFolders(cls) {
+  const d = await root.getDirectoryHandle(classFolder(cls), { create: true });
+  await d.getDirectoryHandle('Photos taillées', { create: true });
+  await d.getDirectoryHandle('Photos complètes', { create: true });
+}
+async function chooseFolder() {
+  if (!window.showDirectoryPicker) {
+    toast('Ce navigateur ne peut pas créer de dossiers ici. Les photos seront téléchargées avec le nom « PHOTOS SCOLAIRES - Photos taillées/complètes », à ranger ensuite dans les deux sous-dossiers.');
+    return;
+  }
+  try {
+    const picked = await showDirectoryPicker({ mode: 'readwrite' });
+    root = picked.name === 'PHOTOS SCOLAIRES' ? picked : await picked.getDirectoryHandle('PHOTOS SCOLAIRES', { create: true });
+    for (const c of classes()) await ensureClassFolders(c);
+    await tx('kv', 'readwrite', s => s.put({ k: 'root', v: root }));
+    toast('Dossier PHOTOS SCOLAIRES prêt');
+    folderInfo();
+  } catch (e) {
+    if (e.name !== 'AbortError') toast('Sélection impossible : ' + e.message);
+  }
+}
+async function saveTo(sub, cls, name, blob) {
+  const folder = classFolder(cls);
+  if (root && storeMode === 'picker') {
+    const d = await (await root.getDirectoryHandle(folder, { create: true })).getDirectoryHandle(sub, { create: true });
+    const f = await d.getFileHandle(name, { create: true });
+    const w = await f.createWritable();
+    await w.write(blob);
+    await w.close();
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `PHOTOS SCOLAIRES - ${folder} - ${sub} - ${name}`;
+  document.body.appendChild(a); a.click(); a.remove();
+  await new Promise(r => setTimeout(r, 900));
+}
+
+/* ---------- Validation ---------- */
+async function validate() {
+  if (busy || !pic.img || !cur) return;
+  busy = true;
+  $('#bValid').textContent = 'Enregistrement…';
+  try {
+    if (root && (await root.queryPermission({ mode: 'readwrite' })) !== 'granted') {
+      if ((await root.requestPermission({ mode: 'readwrite' })) !== 'granted') {
+        root = null; toast('Autorisation refusée : enregistrement par téléchargement');
+      }
+    }
+    const base = uniqueName(baseName(cur));
+    const cropB = await jpegUnder(cropCanvas(), MAX_BYTES);
+    if (cropB.size >= MAX_BYTES) throw new Error('photo recadrée trop lourde');
+    const orig = await originalBlob();
+    if (storeMode === 'share') {
+      await shareFiles([{ name: base + '.jpg', blob: cropB }, { name: base + '.jpg', blob: orig }]);
+    } else {
+      await saveTo('Photos taillées', cur.cls, base + '.jpg', cropB);
+      await saveTo('Photos complètes', cur.cls, base + '.jpg', orig);
+    }
+    await tx('photos', 'readwrite', s => s.put({ id: cur.id, nom: cur.nom, pre: cur.pre, cls: cur.cls, file: base, taillee: cropB }));
+    Object.assign(cur, { ok: true, file: base });
+    save();
+    toast(`${base} enregistré (${(cropB.size / 1024).toFixed(1)} Ko)`);
+    cur = null;
+    faireSel = null;
+    go(faireMode ? 'faire' : 'list');
+  } catch (e) {
+    console.error(e);
+    toast(e.name === 'AbortError' ? 'Enregistrement annulé' : 'Erreur : ' + e.message);
+  } finally {
+    busy = false;
+    $('#bValid').textContent = 'VALIDER ET ENREGISTRER';
+  }
+}
+
+/* ---------- Visualisation des photos ---------- */
+async function showPhotos() {
+  folderInfo();
+  if (pView === 'completes') {
+    $('#pInfo').textContent = 'Photos complètes : enregistrées directement sur le téléphone';
+    $('#pGrid').innerHTML = '<p class="muted">Les photos originales ne sont pas stockées dans le navigateur, pour ne pas le surcharger. Elles sont enregistrées dans Téléchargements, ou à l’endroit choisi avec Partager (mémoire interne ou carte SD), à chaque validation.</p>';
+    return;
+  }
+  const list = (await tx('photos', 'readonly', s => s.getAll())).sort((a, b) => a.file.localeCompare(b.file, 'fr'));
+  $('#pInfo').textContent = `${list.length} photo(s) — ${root ? 'dossier PHOTOS SCOLAIRES' : 'téléchargements'}`;
+  const grid = $('#pGrid');
+  grid.innerHTML = '';
+  if (!list.length) { grid.innerHTML = '<p class="muted">Aucune photo enregistrée pour le moment.</p>'; return; }
+  for (const r of list) {
+    const blob = pView === 'taillees' ? r.taillee : r.complete;
+    const fig = document.createElement('figure');
+    const im = new Image();
+    im.src = URL.createObjectURL(blob);
+    const cap = document.createElement('figcaption');
+    cap.textContent = pView === 'taillees' ? r.file + '.jpg' : r.file + '_ORIGINALE.jpg';
+    fig.append(im, cap);
+    grid.append(fig);
+  }
+}
+
+/* ---------- Réinitialisation ---------- */
+function resetAll() {
+  if (!confirm('Vider la liste des élèves ? Les photos déjà enregistrées ne seront pas supprimées.')) return;
+  students = []; save(); renderAll();
+}
+
+/* ---------- Rotation de l'application ---------- */
+function toggleRot() {
+  const on = !document.documentElement.classList.contains('rot');
+  document.documentElement.classList.toggle('rot', on);
+  localStorage.setItem('ps_rot', on ? '1' : '0');
+  window.dispatchEvent(new Event('resize'));
+  if (pic.img && $('#v-edit').classList.contains('on')) setTimeout(layoutPic, 80);
+}
+
+/* ---------- Démarrage ---------- */
+(async () => {
+  if (localStorage.getItem('ps_rot') === '1') document.documentElement.classList.add('rot');
+  ensureFaceApi();
+  try {
+    const r = await tx('kv', 'readonly', s => s.get('root'));
+    if (r) root = r.v;
+  } catch (e) { /* stockage indisponible : mode téléchargement */ }
+  classes().forEach(c => {
+    let n = 0;
+    students.filter(s => s.cls === c).forEach(s => { n++; if (!s.num) s.num = String(n); });
+  });
+  save();
+  renderAll();
+  try {
+    const all = await tx('photos', 'readonly', s => s.getAll());
+    for (const r of all) {
+      if (r.complete) { delete r.complete; await tx('photos', 'readwrite', s => s.put(r)); }
+    }
+  } catch (e) { /* nettoyage facultatif */ }
+})();
+</script>
+</body>
+</html>
