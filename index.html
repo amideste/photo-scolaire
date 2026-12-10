@@ -295,6 +295,9 @@ html.rot body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-ori
         <select id="stoSel" onchange="setStorage(this.value)"></select>
         <button class="btn s" onclick="chooseFolder()">📁 Choisir le dossier PHOTOS SCOLAIRES</button>
         <p class="muted" id="folderInfo"></p>
+        <label>Icône du raccourci (photo, 30 Ko maximum)</label>
+        <input type="file" id="fIcon" accept="image/*" onchange="setIcon(this.files[0]); this.value=''" style="margin-bottom:8px">
+        <button class="btn w" onclick="resetIcon()">Icône par défaut</button>
         <button class="btn w" onclick="resetAll()">Vider la liste des élèves</button>
       </div>
     </details>
@@ -1291,6 +1294,56 @@ function resetAll() {
   students = []; save(); renderAll();
 }
 
+/* ---------- Icône du raccourci (30 Ko maximum) ---------- */
+function blobToDataURL(b) {
+  return new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); });
+}
+function applyIcon(url) {
+  ['icon', 'apple-touch-icon'].forEach(rel => {
+    let l = document.querySelector(`link[rel="${rel}"]`);
+    if (!l) { l = document.createElement('link'); l.rel = rel; document.head.appendChild(l); }
+    l.href = url;
+    l.type = url.startsWith('data:image/png') ? 'image/png' : 'image/jpeg';
+  });
+}
+function defaultIcon() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 192;
+  const g = c.getContext('2d');
+  g.fillStyle = '#1e40af'; g.fillRect(0, 0, 192, 192);
+  g.fillStyle = '#ffffff'; g.font = 'bold 80px sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('PS', 96, 100);
+  return c.toDataURL('image/png');
+}
+async function setIcon(file) {
+  if (!file) return;
+  try {
+    const img = new Image();
+    img.src = URL.createObjectURL(file);
+    await img.decode();
+    const S = 192, c = document.createElement('canvas');
+    c.width = S; c.height = S;
+    const g = c.getContext('2d'), m = Math.min(img.naturalWidth, img.naturalHeight);
+    g.drawImage(img, (img.naturalWidth - m) / 2, (img.naturalHeight - m) / 2, m, m, 0, 0, S, S);
+    let blob = null;
+    for (const q of [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2]) {
+      blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+      if (blob.size <= 30000) break;
+    }
+    if (blob.size > 30000) { toast('Image trop lourde, choisissez une photo plus simple'); return; }
+    const url = await blobToDataURL(blob);
+    localStorage.setItem('ps_icon', url);
+    applyIcon(url);
+    toast(`Icône enregistrée (${(blob.size / 1024).toFixed(1)} Ko)`);
+  } catch (e) { toast('Icône impossible : ' + e.message); }
+}
+function resetIcon() {
+  localStorage.removeItem('ps_icon');
+  applyIcon(defaultIcon());
+  toast('Icône par défaut rétablie');
+}
+
 /* ---------- Rotation de l'application ---------- */
 function toggleRot() {
   const on = !document.documentElement.classList.contains('rot');
@@ -1303,6 +1356,7 @@ function toggleRot() {
 /* ---------- Démarrage ---------- */
 (async () => {
   if (localStorage.getItem('ps_rot') === '1') document.documentElement.classList.add('rot');
+  applyIcon(localStorage.getItem('ps_icon') || defaultIcon());
   ensureFaceApi();
   try {
     const r = await tx('kv', 'readonly', s => s.get('root'));
