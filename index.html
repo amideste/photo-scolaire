@@ -270,6 +270,9 @@ input[type=search]:focus{outline:none;box-shadow:0 0 0 4px #93c5fd}
 section.v>.back:last-child{margin:14px 0 0}
 body.open .hbtns .home:not(#rotBtn){display:none}
 body.open:not(.inphotos) nav{display:none}
+.card .btn.s{background:#e0e7ff !important;color:#1e40af !important;border:1px solid #93c5fd !important}
+.card .btn.s.on{background:#1e40af !important;color:#fff !important;border-color:#1e40af !important}
+.detp{display:flex;gap:8px;text-align:center}.detp>div{flex:1;min-width:0}.detp canvas{width:100%;height:auto;background:#fff;border-radius:8px}
 .a4{position:relative;width:100%;max-width:340px;aspect-ratio:210/297;background:#9b9b9b;margin:6px auto 14px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .a4 img{position:absolute;object-fit:cover;background:#e5e7eb}
 .a4wrap{text-align:center}
@@ -511,6 +514,77 @@ body.open:not(.inphotos) nav{display:none}
     <button class="back" onclick="go('list')">← Retour</button>
   </section>
 
+  <section id="v-det" class="v">
+    <button class="back" onclick="go('photos','taillees')">← Retour</button>
+    <h2 class="ttl" id="detTitle">Détourer : fond blanc</h2>
+    <div class="card">
+      <label>Quelles photos ?</label>
+      <div class="row">
+        <button class="btn s" id="detM1" onclick="detSetMode(1)">Une photo</button>
+        <button class="btn s" id="detM2" onclick="detSetMode(2)">Sélection</button>
+        <button class="btn s" id="detM3" onclick="detSetMode(3)">Toute la classe</button>
+      </div>
+      <label>Promotion</label>
+      <select id="dProm" onchange="drawDet()" style="margin-bottom:8px"></select>
+      <label>Classe</label>
+      <select id="dCls" onchange="detSel.clear();detClear();drawDet()" style="margin-bottom:8px"></select>
+      <div id="opaBox" hidden>
+        <label>Méthode</label>
+        <select id="dMeth" onchange="detPreviewSoon()" style="margin-bottom:8px">
+          <option value="doux">Fond seulement, sans détourer</option>
+          <option value="prec">Avec détourage (sinon fond seulement)</option>
+        </select>
+        <label>Opacité du fond : <b id="dOpaV">50</b> %</label>
+        <div class="row" style="align-items:center">
+          <button class="btn s" style="flex:0 0 64px" onclick="opaStep(-5)">−</button>
+          <input type="range" id="dOpa" min="0" max="100" step="5" value="50" oninput="$('#dOpaV').textContent=this.value;detPreviewSoon()" style="flex:1">
+          <button class="btn s" style="flex:0 0 64px" onclick="opaStep(5)">+</button>
+        </div>
+        <small class="muted">0 % = fond blanc, 100 % = fond d’origine. Diminuez pour éclaircir le fond, augmentez pour le renforcer.</small>
+      </div>
+      <label>Finition du sujet</label>
+      <select id="dFin" onchange="detPreviewSoon()" style="margin-bottom:8px">
+        <option value="oui">Netteté + clarté (photo nette, recommandé)</option>
+        <option value="non">Aucune finition</option>
+      </select>
+      <label>Sensibilité du fond : <b id="dSensV">50</b></label>
+      <input type="range" id="dSens" min="10" max="90" value="50" oninput="$('#dSensV').textContent=this.value;detPreviewSoon()">
+      <small class="muted">Si une partie du fond reste visible, augmentez. Si le sujet est mordu, diminuez.</small>
+    </div>
+    <div id="detList"></div>
+    <div class="card" id="detPrevBox" hidden>
+      <div class="detp"><div><small>Avant</small><canvas id="dC1"></canvas></div><div><small>Après</small><canvas id="dC2"></canvas></div></div>
+      <small id="detNote"></small>
+    </div>
+    <p class="muted" id="detInfo"></p>
+    <button class="btn g" id="detRunBtn" onclick="detRun()">✂️ DÉTOURER</button>
+    <div class="card" id="detResBox" hidden style="margin-top:10px">
+      <label>Résultat (avant / après) — pas encore enregistré</label>
+      <div id="detResList"></div>
+      <small class="muted" id="detResInfo"></small>
+    </div>
+    <button class="btn g" onclick="detSave()">💾 ENREGISTRER LES PHOTOS DÉTOURÉES</button>
+    <button class="btn w" onclick="detRestore()">↩ RETROUVER L’ORIGINAL</button>
+    <button class="back" onclick="go('photos','taillees')">← Retour</button>
+  </section>
+
+  <section id="v-cor" class="v">
+    <button class="back" onclick="go('photos','taillees')">← Retour</button>
+    <h2 class="ttl">Corriger la netteté</h2>
+    <div class="card">
+      <label>Promotion</label>
+      <select id="corProm" onchange="renderCor()" style="margin-bottom:8px"></select>
+      <label>Classe</label>
+      <select id="corCls" onchange="corSel.clear();renderCor()" style="margin-bottom:8px"></select>
+      <label>Élèves (touchez un nom pour le cocher)</label>
+      <div id="corList"></div>
+    </div>
+    <p class="muted" id="corInfo"></p>
+    <button class="btn g" onclick="corrigerClasse()">✨ CORRIGER NETTETÉ : toute la classe, d'un seul coup</button>
+    <button class="btn g" onclick="corrigerSelection()">✨ CORRIGER NETTETÉ : les élèves cochés, d'un seul coup</button>
+    <button class="back" onclick="go('photos','taillees')">← Retour</button>
+  </section>
+
   <section id="v-faire" class="v">
     <button class="back" onclick="go('list')">← Retour</button>
     <h2 class="ttl">Faire photo</h2>
@@ -570,15 +644,10 @@ body.open:not(.inphotos) nav{display:none}
   <section id="v-photos" class="v">
     <button class="back" onclick="go('list')">← Retour</button>
     <button class="btn s" onclick="chooseFolder()" style="margin-top:0">📁 Choisir le dossier PHOTOS SCOLAIRES</button>
-    <div class="card" id="corPanel">
-      <label>Promotion</label>
-      <select id="corProm" onchange="renderCor()" style="margin-bottom:8px"></select>
-      <label>Classe</label>
-      <select id="corCls" onchange="corSel.clear();renderCor()" style="margin-bottom:8px"></select>
-      <label>Élèves (touchez un nom pour le cocher)</label>
-      <div id="corList"></div>
-      <button class="btn g" onclick="corrigerClasse()">✨ CORRIGER NETTETÉ : toute la classe, d'un seul coup</button>
-      <button class="btn s" onclick="corrigerSelection()">✨ CORRIGER NETTETÉ : les élèves cochés, d'un seul coup</button>
+    <div id="corPanel">
+      <button class="btn g" onclick="openDet('det')">✂️ DÉTOURER</button>
+      <button class="btn g" onclick="go('cor')">✨ CORRIGER LA NETTETÉ</button>
+      <button class="btn g" onclick="openDet('opa')">🎚️ GESTION OPACITÉ</button>
     </div>
     <p class="muted" id="pInfo"></p>
     <div class="card" id="impPanel" hidden>
@@ -684,6 +753,8 @@ function go(v, sub) {
   if (v === 'list') { faireMode = false; renderAll(); }
   if (v === 'faire') renderFaire();
   if (v === 'prt') loadPrt();
+  if (v === 'det') loadDet();
+  if (v === 'cor') renderCor();
   if (v === 'ins' || v === 'imp' || v === 'prom') renderAll();
   if (v === 'expCls') renderExpCls();
   if (v === 'expProm') renderExpProm();
@@ -1117,9 +1188,9 @@ async function supprimerEleve(id) {
   toast(`${st.nom} ${st.pre} supprimé(e)`);
 }
 
-/* ---------- IMPRIMER LES PP (planches A4, 20 photos, marges 2 cm) ---------- */
+/* ---------- IMPRIMER LES PP (planches A4, 5 x 6 = 30 photos) ---------- */
 const PRT_BG = 155 / 255;
-const A4W = 210, A4H = 297, A4M = 20, PGAP = 2, PCOLS = 4, PROWS = 5, PPAGE = 20, PPW = 34.5, PPH = 44.5;
+const A4W = 210, A4H = 297, A4M = 20, PGAP = 2, PCOLS = 5, PROWS = 6, PPAGE = 30, PPW = 34.5, PPH = 44.5;
 let prtSel = [], prtRecs = new Map(), prtUrls = new Map();
 function prtPos(k) {
   const x0 = (A4W - (PCOLS * PPW + (PCOLS - 1) * PGAP)) / 2, y0 = (A4H - (PROWS * PPH + (PROWS - 1) * PGAP)) / 2;
@@ -1160,7 +1231,7 @@ function drawPrt() {
     : '<p class="muted">Aucun élève dans cette classe.</p>';
   const n = prtSel.length, np = Math.ceil(n / PPAGE);
   $('#prtInfo').textContent = n
-    ? `${n} photo(s) cochée(s) : ${np} page(s) A4 (20 photos de 3,45 × 4,45 cm par page, 2 mm entre les photos, centrées dans les marges de 2 cm).`
+    ? `${n} photo(s) cochée(s) : ${np} page(s) A4 (30 photos de 3,45 × 4,45 cm par page, 5 en largeur sur 6 en hauteur, 2 mm entre les photos).`
     : 'Cochez des élèves pour voir les planches A4.';
   let h = '';
   for (let i = 0; i < n; i += PPAGE) {
@@ -1241,6 +1312,341 @@ async function prtPdf() {
     const name = 'PP - ' + (cls.length === 1 ? classFolder(cls[0]) : 'sélection') + '.pdf';
     await deliverFile(dir, buildPdf(imgs, pages), name, ` (${imgs.length} photo(s), ${pages.length} page(s) A4)`);
   } catch (e) { toast(e.name === 'AbortError' ? 'Enregistrement annulé' : 'Erreur : ' + e.message); }
+}
+
+/* Détourage hors ligne : le fond relié aux bords est repéré, puis remplacé par du blanc */
+function detourPixels(src, w, h, sens) {
+  const n = w * h;
+  const Tstep = 8 + sens * 0.2, Tabs = 25 + sens * 0.9;
+  // lissage 3x3 (décisions) pour ignorer le bruit JPEG
+  const R = new Uint8Array(n), G = new Uint8Array(n), B = new Uint8Array(n);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let r = 0, g = 0, b = 0, c = 0;
+    for (let dy = -1; dy <= 1; dy++) { const yy = y + dy; if (yy < 0 || yy >= h) continue;
+      for (let dx = -1; dx <= 1; dx++) { const xx = x + dx; if (xx < 0 || xx >= w) continue;
+        const i = (yy * w + xx) * 4; r += src[i]; g += src[i + 1]; b += src[i + 2]; c++; } }
+    const k = y * w + x; R[k] = r / c; G[k] = g / c; B[k] = b / c;
+  }
+  const dist = (a, b2) => Math.hypot(R[a] - R[b2], G[a] - G[b2], B[a] - B[b2]);
+  const med = idx => { const f = ch => idx.map(i => ch[i]).sort((a, b) => a - b)[idx.length >> 1]; return [f(R), f(G), f(B)]; };
+  const band = 3, ymax = Math.round(h * 0.6);
+  const top = [], left = [], right = [];
+  for (let x = 0; x < w; x++) for (let y = 0; y < band; y++) top.push(y * w + x);
+  for (let y = 0; y < ymax; y++) for (let x = 0; x < band; x++) { left.push(y * w + x); right.push(y * w + (w - 1 - x)); }
+  const bg = new Uint8Array(n), rr = new Uint8Array(n), rg = new Uint8Array(n), rb = new Uint8Array(n);
+  const q = new Int32Array(n); let qh = 0, qt = 0;
+  for (const side of [top, left, right]) {
+    const m = med(side);
+    for (const i of side) {
+      if (bg[i]) continue;
+      if (Math.hypot(R[i] - m[0], G[i] - m[1], B[i] - m[2]) <= Tabs) { bg[i] = 1; rr[i] = R[i]; rg[i] = G[i]; rb[i] = B[i]; q[qt++] = i; }
+    }
+  }
+  while (qh < qt) {
+    const p = q[qh++], x = p % w, y = (p / w) | 0;
+    const nb = [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, y > 0 ? p - w : -1, y < h - 1 ? p + w : -1];
+    for (const t of nb) {
+      if (t < 0 || bg[t]) continue;
+      if (dist(t, p) <= Tstep && Math.hypot(R[t] - rr[p], G[t] - rg[p], B[t] - rb[p]) <= Tabs) {
+        bg[t] = 1; rr[t] = rr[p]; rg[t] = rg[p]; rb[t] = rb[p]; q[qt++] = t;
+      }
+    }
+  }
+  let nbg = 0; for (let i = 0; i < n; i++) nbg += bg[i];
+  const frac = nbg / n;
+  if (frac < 0.08 || frac > 0.66) return { ok: false, frac };
+  // sujet = tout ce qui n'est pas du fond ; on retire les petites taches isolées
+  const subj = new Uint8Array(n), lab = new Int32Array(n);
+  for (let i = 0; i < n; i++) subj[i] = bg[i] ? 0 : 1;
+  const sizes = []; let nl = 0;
+  for (let s = 0; s < n; s++) {
+    if (!subj[s] || lab[s]) continue;
+    nl++; let a = 0, h2 = 0, t2 = 0; q[t2++] = s; lab[s] = nl;
+    while (h2 < t2) {
+      const p = q[h2++]; a++;
+      const x = p % w, y = (p / w) | 0;
+      const nb = [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, y > 0 ? p - w : -1, y < h - 1 ? p + w : -1];
+      for (const t of nb) if (t >= 0 && subj[t] && !lab[t]) { lab[t] = nl; q[t2++] = t; }
+    }
+    sizes[nl] = a;
+  }
+  let biggest = 0; for (let l = 1; l <= nl; l++) if (!biggest || sizes[l] > sizes[biggest]) biggest = l;
+  if (!biggest || sizes[biggest] < n * 0.05) return { ok: false, frac };
+  for (let i = 0; i < n; i++) if (subj[i] && sizes[lab[i]] < n * 0.004 && lab[i] !== biggest) subj[i] = 0;
+  // adoucit le contour : érosion d'1 pixel puis flou léger
+  let a = new Float32Array(n);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    a[i] = subj[i] && (x === 0 || subj[i - 1]) && (x === w - 1 || subj[i + 1]) && (y === 0 || subj[i - w]) && (y === h - 1 || subj[i + w]) ? 1 : 0;
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    const b2 = new Float32Array(n);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let s = 0, c = 0;
+      for (let dy = -1; dy <= 1; dy++) { const yy = y + dy; if (yy < 0 || yy >= h) continue;
+        for (let dx = -1; dx <= 1; dx++) { const xx = x + dx; if (xx < 0 || xx >= w) continue; s += a[yy * w + xx]; c++; } }
+      b2[y * w + x] = s / c;
+    }
+    a = b2;
+  }
+  const out = new Uint8ClampedArray(n * 4);
+  for (let i = 0; i < n; i++) {
+    const al = a[i], j = i * 4;
+    out[j] = src[j] * al + 255 * (1 - al); out[j + 1] = src[j + 1] * al + 255 * (1 - al); out[j + 2] = src[j + 2] * al + 255 * (1 - al); out[j + 3] = 255;
+  }
+  return { ok: true, frac, out, alpha: a };
+}
+
+/* Essaie la sensibilité choisie, puis des réglages plus stricts si le fond « déborde » sur le sujet */
+function detourAuto(src, w, h, sens) {
+  for (const k of [1, 0.6, 0.35, 0.2]) {
+    const r = detourPixels(src, w, h, Math.max(5, sens * k));
+    if (r.ok) return r;
+  }
+  return { ok: false };
+}
+
+/* Fond seulement, sans détourer : les pixels proches de la couleur du fond (estimée sur les bords) sont éclaircis vers le blanc */
+function fondDouxPixels(src, w, h, sens, op) {
+  const Tabs = 25 + sens * 0.9, T0 = Tabs * 0.55, T1 = Tabs * 1.2;
+  const ymax = Math.max(8, Math.round(h * 0.55)), band = 3;
+  const med = arr => arr.sort((a, b) => a - b)[arr.length >> 1];
+  const L = [], Rr = [];
+  for (let y = 0; y < ymax; y++) {
+    const l = [[], [], []], r = [[], [], []];
+    for (let x = 0; x < band; x++) for (let k = 0; k < 3; k++) { l[k].push(src[(y * w + x) * 4 + k]); r[k].push(src[(y * w + w - 1 - x) * 4 + k]); }
+    L.push(l.map(med)); Rr.push(r.map(med));
+  }
+  // si un bord est « pollué » (bras, épaule), on se rabat sur la couleur du haut de la photo
+  const topv = [[], [], []];
+  for (let x = 0; x < w; x++) for (let y = 0; y < 3; y++) for (let k = 0; k < 3; k++) topv[k].push(src[(y * w + x) * 4 + k]);
+  const tm = topv.map(med);
+  const far = c => Math.hypot(c[0] - tm[0], c[1] - tm[1], c[2] - tm[2]) > Tabs * 1.5;
+  for (let y = 0; y < ymax; y++) { if (far(L[y])) L[y] = tm.slice(); if (far(Rr[y])) Rr[y] = tm.slice(); }
+  // lissage vertical
+  const sm = arr => arr.map((_, y) => { const o = [0, 0, 0]; let c = 0; for (let j = Math.max(0, y - 7); j <= Math.min(arr.length - 1, y + 7); j++) { for (let k = 0; k < 3; k++) o[k] += arr[j][k]; c++; } return o.map(v => v / c); });
+  const Ls = sm(L), Rs = sm(Rr);
+  const out = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    const yy = Math.min(y, ymax - 1), l = Ls[yy], r = Rs[yy];
+    for (let x = 0; x < w; x++) {
+      const t = x / (w - 1), j = (y * w + x) * 4;
+      let d2 = 0; const ref = [0, 0, 0];
+      for (let k = 0; k < 3; k++) { ref[k] = l[k] * (1 - t) + r[k] * t; d2 += (src[j + k] - ref[k]) ** 2; }
+      const d = Math.sqrt(d2);
+      let u = (d - T0) / (T1 - T0); u = u < 0 ? 0 : u > 1 ? 1 : u;
+      const beta = 1 - u * u * (3 - 2 * u);
+      for (let k = 0; k < 3; k++) {
+        const bgc = src[j + k] * op + 255 * (1 - op);
+        out[j + k] = src[j + k] * (1 - beta) + bgc * beta;
+      }
+      if (op === 0) { // blanc franc : les zones presque blanches deviennent tout à fait blanches
+        const mn = Math.min(out[j], out[j + 1], out[j + 2]);
+        const f = mn < 228 ? 0 : Math.min(1, (mn - 228) / 20);
+        for (let k = 0; k < 3; k++) out[j + k] = out[j + k] + (255 - out[j + k]) * f;
+      }
+      out[j + 3] = 255;
+    }
+  }
+  return out;
+}
+
+/* ---------- Écran DÉTOURER (taillées) ---------- */
+let detKind = 'det', detMode = 1, detSel = new Set(), detPrev = null, detRecs = new Map(), detTok = 0, detTimer = null;
+async function loadDet() {
+  const all = await tx('photos', 'readonly', s => s.getAll());
+  detRecs = new Map(all.filter(r => r.taillee).map(r => [r.id, r]));
+  detSel = new Set([...detSel].filter(id => detRecs.has(id)));
+  drawDet();
+}
+function openDet(kind) {
+  detKind = kind; detPrev = null; detSel = new Set();
+  detClear(); $('#detPrevBox').hidden = true;
+  go('det');
+}
+function opaStep(d) {
+  const e = $('#dOpa');
+  e.value = Math.max(0, Math.min(100, +e.value + d));
+  $('#dOpaV').textContent = e.value;
+  detPreviewSoon();
+}
+function detSetMode(m) {
+  detMode = m;
+  detClear();
+  if (m === 1 && detSel.size > 1) detSel = new Set([[...detSel].pop()]);
+  drawDet();
+}
+function detClassStudents() {
+  const c = $('#dCls').value;
+  return c ? students.filter(s => s.cls === c).sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.pre.localeCompare(b.pre, 'fr')) : [];
+}
+function drawDet() {
+  const opa = detKind === 'opa';
+  $('#detTitle').textContent = opa ? 'Gestion opacité du fond' : 'Détourer : fond blanc';
+  $('#opaBox').hidden = !opa;
+  $('#detRunBtn').textContent = opa ? '🎚️ APPLIQUER L’OPACITÉ' : '✂️ DÉTOURER';
+  [1, 2, 3].forEach(m => { $('#detM' + m).className = 'btn s' + (detMode === m ? ' on' : ''); });
+  const pS = $('#dProm'), pv = pS.value;
+  pS.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
+  if (proms.includes(pv)) pS.value = pv;
+  const prom = pS.value;
+  const cS = $('#dCls'), cv = cS.value;
+  const cl = classes().filter(c => !prom || classProm[c] === prom);
+  cS.innerHTML = cl.map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">Aucune classe</option>';
+  if (cl.includes(cv)) cS.value = cv;
+  const L = detClassStudents();
+  $('#detList').innerHTML = L.length
+    ? L.map(s => {
+        const r = detRecs.get(s.id), has = !!r;
+        const on = detMode === 3 ? has : detSel.has(s.id);
+        return `<button class="stu ${on ? 'sel' : ''}" ${has ? '' : 'disabled'} data-v="${s.id}" onclick="detTap(this.dataset.v)"><div><div class="n">${on ? '☑' : '☐'} ${esc(s.nom)} ${esc(s.pre)}</div><small>${esc(s.num)}</small></div><span class="badge ${has ? 'ok' : ''}">${!has ? 'sans photo' : r.det ? (r.opa > 0 ? 'fond ' + r.opa + ' %' : '✓ détourée') : 'photo'}</span></button>`;
+      }).join('')
+    : '<p class="muted">Aucun élève dans cette classe.</p>';
+  const n = detTargets().length;
+  $('#detInfo').textContent = detMode === 1 ? 'Touchez l’élève dont vous voulez détourer la photo.'
+    : detMode === 2 ? `${n} photo(s) cochée(s). Touchez les noms pour cocher ou décocher.`
+    : `Toute la classe sera traitée : ${n} photo(s).`;
+}
+function detTargets() {
+  if (detMode === 3) return detClassStudents().filter(s => detRecs.has(s.id)).map(s => s.id);
+  return [...detSel];
+}
+function detTap(id) {
+  if (!detRecs.has(id)) return;
+  if (detMode === 1) detSel = new Set([id]);
+  else if (detMode === 2) { detSel.has(id) ? detSel.delete(id) : detSel.add(id); }
+  detPrev = id;
+  drawDet(); detPreview();
+}
+function detPreviewSoon() { clearTimeout(detTimer); detTimer = setTimeout(detPreview, 250); }
+async function blobCanvas(blob) {
+  const url = URL.createObjectURL(blob), img = new Image();
+  img.src = url; await img.decode(); URL.revokeObjectURL(url);
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth; c.height = img.naturalHeight;
+  c.getContext('2d').drawImage(img, 0, 0);
+  return c;
+}
+function detourCanvas(src, sens, op = 0, meth = 'prec') {
+  const w = src.width, h = src.height;
+  const d = src.getContext('2d').getImageData(0, 0, w, h).data;
+  let out, methode = 'prec';
+  const r = meth === 'doux' ? { ok: false } : detourAuto(d, w, h, sens);
+  if (r.ok) {
+    out = r.out;
+    if (op > 0) {
+      out = new Uint8ClampedArray(w * h * 4);
+      for (let i = 0; i < w * h; i++) {
+        const al = r.alpha[i], j = i * 4;
+        for (let k = 0; k < 3; k++) { const bgc = d[j + k] * op + 255 * (1 - op); out[j + k] = d[j + k] * al + bgc * (1 - al); }
+        out[j + 3] = 255;
+      }
+    }
+  } else if (detKind === 'opa') {
+    out = fondDouxPixels(d, w, h, sens, op);
+    methode = 'doux';
+  } else return { ok: false };
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  c.getContext('2d').putImageData(new ImageData(out, w, h), 0, 0);
+  if (detFin()) enhanceCanvas(c, { net: true, clair: true, blanc: false });
+  return { ok: true, canvas: c, methode };
+}
+function detFin() { return $('#dFin').value === 'oui'; }
+function detMeth() { return detKind === 'opa' ? $('#dMeth').value : 'prec'; }
+function detOp() { return detKind === 'opa' ? (+$('#dOpa').value) / 100 : 0; }
+async function detPreview() {
+  const r = detPrev && detRecs.get(detPrev);
+  const box = $('#detPrevBox');
+  if (!r) { box.hidden = true; return; }
+  const tok = ++detTok;
+  box.hidden = false;
+  const src = await blobCanvas(r.taillee0 || r.taillee);
+  if (tok !== detTok) return;
+  const res = detourCanvas(src, +$('#dSens').value, detOp(), detMeth());
+  const c1 = $('#dC1'), c2 = $('#dC2');
+  c1.width = c2.width = src.width; c1.height = c2.height = src.height;
+  c1.getContext('2d').drawImage(src, 0, 0);
+  c2.getContext('2d').drawImage(res.ok ? res.canvas : src, 0, 0);
+  $('#detNote').textContent = res.ok ? (detKind === 'opa' && res.methode === 'doux' ? 'Fond éclairci sans détourer.' : '') : 'Fond non reconnu sur cette photo : elle resterait inchangée. Essayez une autre sensibilité.';
+}
+let detRes = new Map();
+function detClear() {
+  detRes.forEach(e => { URL.revokeObjectURL(e.u1); URL.revokeObjectURL(e.u2); });
+  detRes = new Map();
+  drawDetRes();
+}
+function drawDetRes() {
+  const box = $('#detResBox');
+  box.hidden = !detRes.size;
+  if (!detRes.size) return;
+  const keep = [...detRes.values()].filter(e => e.keep).length;
+  $('#detResList').innerHTML = [...detRes.entries()].map(([id, e]) =>
+    `<div class="eff-row" style="align-items:center"><img src="${e.u1}" alt="" style="width:48px;height:62px;object-fit:cover;border-radius:6px"><img src="${e.u2}" alt="" style="width:48px;height:62px;object-fit:cover;border-radius:6px;background:#fff"><span class="pl-cls" style="flex:1">${esc(e.nom)}</span><button class="eff" style="border:1px solid #93c5fd;padding:8px 10px;${e.keep ? 'background:#dcfce7;color:#166534' : 'background:#fee2e2;color:#991b1b'}" data-v="${id}" onclick="detToggle(this.dataset.v)">${e.keep ? '✓ Garder' : '↩ Original'}</button></div>`).join('');
+  $('#detResInfo').textContent = `${keep} photo(s) détourée(s) à enregistrer, ${detRes.size - keep} remise(s) à l’original. Touchez le bouton d’une ligne pour changer.`;
+}
+function detToggle(id) {
+  const e = detRes.get(id);
+  if (e) { e.keep = !e.keep; drawDetRes(); }
+}
+function detRun() {
+  return verrou(async () => {
+    const ids = detTargets();
+    if (!ids.length) { toast('Choisissez au moins une photo'); return; }
+    detClear();
+    const sens = +$('#dSens').value;
+    let ko = 0, trop = 0;
+    for (let i = 0; i < ids.length; i++) {
+      $('#detInfo').textContent = `Détourage ${i + 1}/${ids.length}…`;
+      await new Promise(f => setTimeout(f, 0));
+      const rec = await tx('photos', 'readonly', s => s.get(ids[i]));
+      if (!rec || !rec.taillee) continue;
+      const before = rec.taillee0 || rec.taillee;
+      const res = detourCanvas(await blobCanvas(before), sens, detOp(), detMeth());
+      if (!res.ok) { ko++; continue; }
+      const b = await jpegUnder(res.canvas, MAX_BYTES);
+      if (b.size >= MAX_BYTES) { trop++; continue; }
+      detRes.set(ids[i], { nom: `${rec.nom || ''} ${rec.pre || ''}`.trim() || (rec.file || ''), op: detOp(), meth: res.methode, after: b, u1: URL.createObjectURL(before), u2: URL.createObjectURL(b), keep: true });
+    }
+    drawDet(); drawDetRes();
+    const n = detRes.size;
+    toast(n ? `${n} photo(s) détourée(s) : vérifiez puis enregistrez` : 'Aucune photo détourée' + (ko ? ` — ${ko} fond(s) non reconnu(s)` : ''));
+    if (n && (ko || trop)) $('#detResInfo').textContent += ` ${ko ? ko + ' fond(s) non reconnu(s), inchangée(s). ' : ''}${trop ? trop + ' trop lourde(s), inchangée(s).' : ''}`;
+  });
+}
+function detSave() {
+  return verrou(async () => {
+    const todo = [...detRes.entries()].filter(([, e]) => e.keep);
+    if (!todo.length) { toast('Rien à enregistrer'); return; }
+    let n = 0;
+    for (const [id, e] of todo) {
+      const rec = await tx('photos', 'readonly', s => s.get(id));
+      if (!rec || !rec.taillee) continue;
+      if (!rec.taillee0) rec.taillee0 = rec.taillee;
+      rec.taillee = e.after; rec.det = true; rec.opa = Math.round(e.op * 100);
+      await tx('photos', 'readwrite', s => s.put(rec));
+      n++;
+    }
+    detClear();
+    toast(`${n} photo(s) détourée(s) enregistrée(s)`);
+    await loadDet(); detPreview();
+  });
+}
+function detRestore() {
+  return verrou(async () => {
+    const ids = detTargets();
+    if (!ids.length) { toast('Choisissez au moins une photo'); return; }
+    const pend = ids.filter(id => detRes.has(id)).length;
+    ids.forEach(id => { const e = detRes.get(id); if (e) { URL.revokeObjectURL(e.u1); URL.revokeObjectURL(e.u2); detRes.delete(id); } });
+    drawDetRes();
+    let n = 0;
+    for (const id of ids) {
+      const rec = await tx('photos', 'readonly', s => s.get(id));
+      if (rec && rec.taillee0) { rec.taillee = rec.taillee0; delete rec.taillee0; rec.det = false; await tx('photos', 'readwrite', s => s.put(rec)); n++; }
+    }
+    toast(n ? `${n} photo(s) restaurée(s) : originale(s) retrouvée(s)` : pend ? 'Détourage annulé : originale(s) conservée(s)' : 'Aucune photo détourée dans ce choix');
+    await loadDet(); detPreview();
+  });
 }
 
 /* ---------- Modifications (depuis CRÉER PROM/CLASSE uniquement) ---------- */
@@ -1885,7 +2291,7 @@ async function corrigerPhotosCore(pred, label) {
     const r = todo[i];
     const manq = effetsManquants(r);
     const fx = { net: manq.includes('net'), clair: manq.includes('clair'), blanc: manq.includes('blanc') };
-    $('#pInfo').textContent = `Correction ${i + 1}/${todo.length}…`;
+    $('#pInfo').textContent = $('#corInfo').textContent = `Correction ${i + 1}/${todo.length}…`;
     const b = await appliquerEffet(r, fx);
     if (b.size < MAX_BYTES) {
       r.taillee = b;
@@ -1896,6 +2302,7 @@ async function corrigerPhotosCore(pred, label) {
     } else { trop++; }
   }
   toast(`${done} photo(s) corrigée(s) : netteté, clarté et fond plus blanc` + (trop ? ` — ${trop} trop lourde(s), inchangée(s)` : ''));
+  $('#corInfo').textContent = '';
   showPhotos();
 }
 async function appliquerEffet(r, fx) {
@@ -1974,7 +2381,8 @@ function applyPreviewEnh() {
 }
 function enhanceCanvas(c, fx = { net: true, clair: true, blanc: true }) {
   const g = c.getContext('2d'), w = c.width, h = c.height;
-  const d = g.getImageData(0, 0, w, h).data;
+  let d = g.getImageData(0, 0, w, h).data;
+  if (fx.blanc) d = fondDouxPixels(d, w, h, 50, 0);   // fond ramené au blanc, sujet conservé
   const out = new Uint8ClampedArray(d.length);
   const cl = v => (v < 0 ? 0 : v > 255 ? 255 : v);
   for (let i = 0; i < d.length; i += 4) {
