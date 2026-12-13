@@ -1734,7 +1734,7 @@ module.exports = QRCode;
       </button>
       <button class="tile" onclick="go('prom')">
         <span class="ico">🏫</span>
-        <div><b>CRÉER PROM/CLASSE</b><small>Promotion et classes</small></div>
+        <div><b>CRÉER ÉCOLE PROM/CLASSE</b><small>Promotion et classes</small></div>
       </button>
       <button class="tile" onclick="go('menuIns')">
         <span class="ico">➕</span>
@@ -1824,7 +1824,7 @@ module.exports = QRCode;
     <button class="back" onclick="go('menuIns')">← Retour</button>
     <h2 class="ttl">Importer une liste</h2>
     <div class="card">
-      <label>Classe de la liste (créée dans CRÉER PROM/CLASSE)</label>
+      <label>Classe de la liste (créée dans CRÉER ÉCOLE PROM/CLASSE)</label>
       <select id="impCls" style="margin-bottom:8px"></select>
       <button class="btn" onclick="pickImport()">📥 Importer le fichier (Excel ou CSV)</button>
     </div>
@@ -2064,16 +2064,20 @@ module.exports = QRCode;
     <div id="detBox" hidden>
       <button class="btn g" onclick="toggleDet()">DÉTOURÉ</button>
       <div class="card" id="detPanel" hidden>
+        <label>École</label>
+        <select id="detEcole" style="margin-bottom:8px"></select>
         <label>Promotion</label>
         <select id="detProm" onchange="renderDet()" style="margin-bottom:8px"></select>
         <label>Classe</label>
         <select id="detCls" onchange="detSel.clear();renderDet()" style="margin-bottom:8px"></select>
-        <label>Élèves (touchez un nom pour le cocher)</label>
+        <label>Élèves (touchez un nom pour le cocher) : <span id="detNb"></span></label>
         <div id="detList"></div>
         <button class="btn s" onclick="detTout('classe')">DÉTOURER TOUTE LA CLASSE</button>
         <button class="btn g" onclick="detTout('cochés')">DÉTOURER LES ÉLÈVES COCHÉS</button>
         <button class="btn w" onclick="restaurerDetTout('classe')">↩ RESTAURER LE DÉTOURÉ : toute la classe</button>
         <button class="btn w" onclick="restaurerDetTout('cochés')">↩ RESTAURER LE DÉTOURÉ : les élèves cochés</button>
+        <button class="btn s" onclick="afficherDetoures('classe')">👁 AFFICHER : toute la classe (avant / après)</button>
+        <button class="btn s" onclick="afficherDetoures('cochés')">👁 AFFICHER : les élèves cochés (avant / après)</button>
         <p class="muted" id="detMsg"></p>
       </div>
     </div>
@@ -2264,10 +2268,10 @@ function go(v, sub) {
 function renderAll() { renderKpi(); renderSelect(); renderImp(); renderEtab(); renderProm(); renderClasses(); renderList(); renderStorage(); folderInfo(); majDpListes(); }
 function renderImp() {
   const s = $('#impCls'), v = s.value;
-  s.innerHTML = '<option value="">— Choisir la classe créée —</option>' + classes().map(c => `<option>${esc(c)}</option>`).join('');
+  s.innerHTML = '<option value="">— Choisir la classe créée —</option>' + classesDe().map(c => `<option>${esc(c)}</option>`).join('');
   s.value = v;
   const ic = $('#insCls'), iv = ic.value;
-  const opts = classes().map(c => `<option>${esc(c)}</option>`).join('');
+  const opts = classesDe().map(c => `<option>${esc(c)}</option>`).join('');
   ic.innerHTML = '<option value="">— Choisir la classe —</option>' + opts;
   ic.value = iv;
 }
@@ -2277,7 +2281,7 @@ function renderKpi() {
 }
 function renderSelect() {
   const sel = $('#fCls'), v = sel.value;
-  sel.innerHTML = '<option value="">Toutes les classes</option>' + classes().map(c => `<option>${esc(c)}</option>`).join('');
+  sel.innerHTML = '<option value="">Toutes les classes</option>' + classesDe().map(c => `<option>${esc(c)}</option>`).join('');
   sel.value = v;
 }
 function renderClasses() {
@@ -2289,10 +2293,10 @@ function renderClasses() {
 }
 /* ---------- Carte scolaire : recherche école, promotion, classe ---------- */
 function renderCarte() {
-  $('#voirEtab').innerHTML = `<option>${esc(etab || 'Aucun établissement créé')}</option>`;
+  $('#voirEtab').innerHTML = ecolesOptions();
   $('#anneeAff').textContent = anneeScol();
   $('#carteDirecteur').value = localStorage.getItem('directeurNom') || '';
-  $('#voirProm').innerHTML = '<option value="">Toutes les promotions</option>' + proms.map(p => `<option>${esc(p)}</option>`).join('');
+  $('#voirProm').innerHTML = '<option value="">Toutes les promotions</option>' + promsDe().map(p => `<option>${esc(p)}</option>`).join('');
   renderCarteCls();
 }
 /* Année scolaire (modifiable) */
@@ -2506,7 +2510,7 @@ async function renderCarteVue() {
 function renderCarteCls() {
   $('#carteVue').innerHTML = '';
   const p = $('#voirProm').value;
-  const cs = classes().filter(c => !p || classProm[c] === p);
+  const cs = classesDe().filter(c => !p || classProm[c] === p);
   $('#voirCls').innerHTML = '<option value="">Toutes les classes</option>' + cs.map(c => `<option>${esc(c)}</option>`).join('');
 }
 function renderList() {
@@ -2569,11 +2573,11 @@ function selectClass(c) {
 /* ---------- Export d'une classe ---------- */
 function renderExpCls() {
   const pS = $('#expProm'), pv = pS.value;
-  pS.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
-  if (proms.includes(pv)) pS.value = pv;
+  pS.innerHTML = promsDe().map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
+  if (promsDe().includes(pv)) pS.value = pv;
   const prom = pS.value;
   const cS = $('#expCls'), cv = cS.value;
-  const cl = classes().filter(c => !prom || classProm[c] === prom);
+  const cl = classesDe().filter(c => !prom || classProm[c] === prom);
   cS.innerHTML = cl.map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">Aucune classe</option>';
   if (cl.includes(cv)) cS.value = cv;
   const c = cS.value;
@@ -2583,6 +2587,34 @@ function renderExpCls() {
 
 /* ---------- Établissement (école) ---------- */
 let etab = localStorage.getItem('ps_etab') || '';
+/* ---------- Écoles : liste, et promotions / classes de l'école choisie ---------- */
+let promEcole = JSON.parse(localStorage.getItem('ps_promecole') || '{}');
+function ecolesList() {
+  const l = JSON.parse(localStorage.getItem('ps_ecoles') || '[]');
+  if (etab && !l.includes(etab)) l.unshift(etab);
+  return l;
+}
+function ecolesOptions() {
+  const l = ecolesList();
+  return l.length ? l.map(e => `<option ${e === etab ? 'selected' : ''}>${esc(e)}</option>`).join('') : '<option value="">Aucun établissement créé</option>';
+}
+function promsDe() {
+  return proms.filter(p => !promEcole[p] || promEcole[p] === etab);
+}
+function classesDe() {
+  const ps = promsDe();
+  return classes().filter(c => !classProm[c] || ps.includes(classProm[c]));
+}
+/* Changer d'école dans n'importe quel menu : toutes les listes se mettent à jour */
+document.addEventListener('change', e => {
+  if (!e.target.matches || !e.target.matches('#fEtab, #pEtab, #voirEtab, #detEcole')) return;
+  const v = e.target.value;
+  if (!v || v === etab) return;
+  etab = v;
+  localStorage.setItem('ps_etab', etab);
+  renderAll(); renderEtab(); renderFaire(); drawPrt(); afficherPile();
+  toast(`École : ${etab}`);
+});
 function renderEtab() {
   $('#etabInfo').textContent = etab ? `Établissement actuel : ${etab}` : 'Aucun établissement créé.';
   $('#etabDel').hidden = !etab;
@@ -2594,6 +2626,8 @@ function createEtab() {
   if (!n) { toast('Saisissez le nom de l’école ou de l’établissement'); return; }
   etab = n;
   localStorage.setItem('ps_etab', etab);
+  const liste = ecolesList();
+  if (!liste.includes(n)) { liste.push(n); localStorage.setItem('ps_ecoles', JSON.stringify(liste)); }
   $('#newEtab').value = '';
   renderEtab();
   toast(`Établissement ${n} créé`);
@@ -2601,13 +2635,13 @@ function createEtab() {
 
 /* ---------- Promotions et classes ---------- */
 function renderProm() {
-  $('#promSel').innerHTML = proms.length
-    ? proms.map(p => `<option>${esc(p)}</option>`).join('')
+  $('#promSel').innerHTML = promsDe().length
+    ? promsDe().map(p => `<option>${esc(p)}</option>`).join('')
     : '<option value="">— Créez d’abord une promotion —</option>';
   const cur = $('#promSel').value;
   if (cur) $('#promSel').value = cur;
-  $('#promList').innerHTML = proms.length
-    ? proms.map(p => {
+  $('#promList').innerHTML = promsDe().length
+    ? promsDe().map(p => {
         const cs = classes().filter(c => classProm[c] === p);
         const lignes = cs.length
           ? cs.map(c => {
@@ -2630,6 +2664,7 @@ async function validateProm() {
     if (proms.some(x => norm(x) === norm(newP))) { toast('Cette promotion existe déjà'); return; }
     proms.push(newP);
     localStorage.setItem('ps_proms', JSON.stringify(proms));
+    if (etab) { promEcole[newP] = etab; localStorage.setItem('ps_promecole', JSON.stringify(promEcole)); }
     p = newP;
     $('#newProm').value = '';
     toast(`Promotion ${newP} validée`);
@@ -2673,17 +2708,17 @@ function startFaire() { faireMode = true; faireSel = null; go('faire'); }
 function openFaireCam(id) { cur = students.find(x => x.id === id); if (cur) openCam(); }
 function openFaireGal(id) { cur = students.find(x => x.id === id); if (cur) openGal(); }
 function renderFaire() {
-  $('#fEtab').innerHTML = etab ? `<option>${esc(etab)}</option>` : '<option value="">Aucun établissement créé</option>';
+  $('#fEtab').innerHTML = ecolesOptions();
   const pSel = $('#fProm'), pv = pSel.value;
-  pSel.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
-  if (proms.includes(pv)) pSel.value = pv;
+  pSel.innerHTML = promsDe().map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
+  if (promsDe().includes(pv)) pSel.value = pv;
   const prom = pSel.value;
   const cSel = $('#fClsF'), cv = cSel.value;
-  const cl = classes().filter(c => !prom || classProm[c] === prom);
+  const cl = classesDe().filter(c => !prom || classProm[c] === prom);
   cSel.innerHTML = cl.map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">Aucune classe</option>';
   if (cl.includes(cv)) cSel.value = cv;
   const c = cSel.value;
-  if (!c) { $('#faireList').innerHTML = '<p class="muted">Créez d’abord une promotion et une classe dans CRÉER PROM/CLASSE.</p>'; return; }
+  if (!c) { $('#faireList').innerHTML = '<p class="muted">Créez d’abord une promotion et une classe dans CRÉER ÉCOLE PROM/CLASSE.</p>'; return; }
   const q = norm($('#fSearch').value);
   const all = students.filter(s => s.cls === c);
   const L = all
@@ -2806,8 +2841,8 @@ async function exportEleve() {
 }
 function renderExpProm() {
   const pS = $('#epProm'), pv = pS.value;
-  pS.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
-  if (proms.includes(pv)) pS.value = pv;
+  pS.innerHTML = promsDe().map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
+  if (promsDe().includes(pv)) pS.value = pv;
   const p = pS.value;
   const n = students.filter(s => classProm[s.cls] === p && s.ok).length;
   $('#epInfo').textContent = p ? `${n} photo(s) dans la promotion ${p}` : 'Créez d’abord une promotion.';
@@ -2815,11 +2850,11 @@ function renderExpProm() {
 let eeSel = null;
 function renderExpEl() {
   const pS = $('#eeProm'), pv = pS.value;
-  pS.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
-  if (proms.includes(pv)) pS.value = pv;
+  pS.innerHTML = promsDe().map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
+  if (promsDe().includes(pv)) pS.value = pv;
   const prom = pS.value;
   const cS = $('#eeCls'), cv = cS.value;
-  const cl = classes().filter(c => !prom || classProm[c] === prom);
+  const cl = classesDe().filter(c => !prom || classProm[c] === prom);
   cS.innerHTML = cl.map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">Aucune classe</option>';
   if (cl.includes(cv)) cS.value = cv;
   const c = cS.value;
@@ -2955,14 +2990,14 @@ function prtClassStudents() {
   return c ? students.filter(s => s.cls === c).sort(parNom) : [];
 }
 function drawPrt() {
-  $('#pEtab').innerHTML = etab ? `<option>${esc(etab)}</option>` : '<option value="">Aucun établissement créé</option>';
+  $('#pEtab').innerHTML = ecolesOptions();
   const pSel = $('#pProm'), pv = pSel.value;
   const sans = classes().some(c => !classProm[c]);
-  pSel.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') + (sans ? '<option value="__none">— Sans promotion —</option>' : '') || '<option value="">Aucune promotion</option>';
-  if (proms.includes(pv) || (pv === '__none' && sans)) pSel.value = pv;
+  pSel.innerHTML = promsDe().map(p => `<option>${esc(p)}</option>`).join('') + (sans ? '<option value="__none">— Sans promotion —</option>' : '') || '<option value="">Aucune promotion</option>';
+  if (promsDe().includes(pv) || (pv === '__none' && sans)) pSel.value = pv;
   const prom = pSel.value;
   const cSel = $('#pCls'), cv = cSel.value;
-  const cl = classes().filter(c => prom === '__none' ? !classProm[c] : (!prom || classProm[c] === prom));
+  const cl = classesDe().filter(c => prom === '__none' ? !classProm[c] : (!prom || classProm[c] === prom));
   cSel.innerHTML = cl.map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">Aucune classe</option>';
   if (cl.includes(cv)) cSel.value = cv;
   const L = prtClassStudents();
@@ -3075,7 +3110,7 @@ async function prtPdf() {
   } catch (e) { toast(e.name === 'AbortError' ? 'Enregistrement annulé' : 'Erreur : ' + e.message); }
 }
 
-/* ---------- Modifications (depuis CRÉER PROM/CLASSE uniquement) ---------- */
+/* ---------- Modifications (depuis CRÉER ÉCOLE PROM/CLASSE uniquement) ---------- */
 function modifierEtab() {
   if (!etab) return;
   const n = (prompt('Nouveau nom de l’établissement :', etab) || '').trim();
@@ -3090,6 +3125,7 @@ function modifierProm(p) {
   if (!n || n === p) return;
   if (proms.some(x => x !== p && norm(x) === norm(n))) { toast('Cette promotion existe déjà'); return; }
   proms = proms.map(x => x === p ? n : x);
+  if (promEcole[p] !== undefined) { promEcole[n] = promEcole[p]; delete promEcole[p]; localStorage.setItem('ps_promecole', JSON.stringify(promEcole)); }
   Object.keys(classProm).forEach(c => { if (classProm[c] === p) classProm[c] = n; });
   localStorage.setItem('ps_proms', JSON.stringify(proms));
   localStorage.setItem('ps_classprom', JSON.stringify(classProm));
@@ -3705,7 +3741,7 @@ function majDpListes() {
   const portee = $('#dpPortee').value;
   $('#dpProm').hidden = portee === 'ecole';
   $('#dpCls').hidden = portee !== 'classe';
-  $('#dpProm').innerHTML = proms.length ? proms.map(p => `<option>${esc(p)}</option>`).join('') : '<option value="">— Aucune promotion —</option>';
+  $('#dpProm').innerHTML = promsDe().length ? promsDe().map(p => `<option>${esc(p)}</option>`).join('') : '<option value="">— Aucune promotion —</option>';
   const pv = $('#dpProm').value;
   $('#dpCls').innerHTML = classes().filter(c => !pv || classProm[c] === pv).map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">— Aucune classe —</option>';
 }
@@ -3759,11 +3795,11 @@ function renderExpOrig() {
   $('#eoClsBox').hidden = !(scope === 'classe' || scope === 'eleve');
   $('#eoElBox').hidden = scope !== 'eleve';
   const pS = $('#eoProm'), pv = pS.value;
-  pS.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
-  if (proms.includes(pv)) pS.value = pv;
+  pS.innerHTML = promsDe().map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
+  if (promsDe().includes(pv)) pS.value = pv;
   const prom = pS.value;
   const cS = $('#eoCls'), cv = cS.value;
-  const cl = classes().filter(c => !prom || classProm[c] === prom);
+  const cl = classesDe().filter(c => !prom || classProm[c] === prom);
   cS.innerHTML = cl.map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">Aucune classe</option>';
   if (cl.includes(cv)) cS.value = cv;
   const c = cS.value;
@@ -3825,11 +3861,11 @@ async function exporterOriginales() {
 let ipSel = null, importMode = false;
 function renderImpPhoto() {
   const pS = $('#ipProm'), pv = pS.value;
-  pS.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
-  if (proms.includes(pv)) pS.value = pv;
+  pS.innerHTML = promsDe().map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
+  if (promsDe().includes(pv)) pS.value = pv;
   const prom = pS.value;
   const cS = $('#ipCls'), cv = cS.value;
-  const cl = classes().filter(c => !prom || classProm[c] === prom);
+  const cl = classesDe().filter(c => !prom || classProm[c] === prom);
   cS.innerHTML = cl.map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">Aucune classe</option>';
   if (cl.includes(cv)) cS.value = cv;
   const c = cS.value;
@@ -3855,11 +3891,11 @@ function importerPhotoEleve() {
 let corSel = new Set();
 function renderCor() {
   const pS = $('#corProm'), pv = pS.value;
-  pS.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
-  if (proms.includes(pv)) pS.value = pv;
+  pS.innerHTML = promsDe().map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
+  if (promsDe().includes(pv)) pS.value = pv;
   const prom = pS.value;
   const cS = $('#corCls'), cv = cS.value;
-  const cl = classes().filter(c => !prom || classProm[c] === prom);
+  const cl = classesDe().filter(c => !prom || classProm[c] === prom);
   cS.innerHTML = cl.map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">Aucune classe</option>';
   if (cl.includes(cv)) cS.value = cv;
   const c = cS.value;
@@ -3982,19 +4018,64 @@ function toggleDet() {
   if (!p.hidden) renderDet();
 }
 function renderDet() {
+  $('#detEcole').innerHTML = ecolesOptions();
   const pS = $('#detProm'), pv = pS.value;
-  pS.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
-  if (proms.includes(pv)) pS.value = pv;
+  pS.innerHTML = promsDe().map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
+  if (promsDe().includes(pv)) pS.value = pv;
   const prom = pS.value;
   const cS = $('#detCls'), cv = cS.value;
-  const cl = classes().filter(c => !prom || classProm[c] === prom);
+  const cl = classesDe().filter(c => !prom || classProm[c] === prom);
   cS.innerHTML = cl.map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">Aucune classe</option>';
   if (cl.includes(cv)) cS.value = cv;
   const c = cS.value;
   const L = students.filter(s => s.cls === c).sort(parNom);
+  $('#detNb').textContent = `${detSel.size} coché(s)`;
   $('#detList').innerHTML = L.length
-    ? L.map(s => `<button class="stu ${detSel.has(s.id) ? 'sel' : ''}" style="margin:0 0 6px" onclick="detPick('${s.id}')"><div><div class="n"><span class="num">${esc(s.num)}</span>${esc(s.nom)} ${esc(s.pre)}</div></div></button>`).join('')
+    ? L.map(s => `<button class="stu ${detSel.has(s.id) ? 'sel' : ''}" style="margin:0 0 6px" onclick="detPick('${s.id}')"><div><div class="n"><span style="font-size:20px;margin-right:8px">${detSel.has(s.id) ? '✅' : '⬜'}</span><span class="num">${esc(s.num)}</span>${esc(s.nom)} ${esc(s.pre)}</div></div></button>`).join('')
     : '<p class="muted">Aucun élève dans cette classe.</p>';
+}
+/* Affichage avant / après : original à gauche, détouré à droite, du haut vers le bas */
+function fermerDetoures() {
+  const v = $('#detView');
+  if (v) { v.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src)); v.remove(); }
+}
+async function afficherDetoures(mode) {
+  let liste;
+  if (mode === 'classe') {
+    const c = $('#detCls').value;
+    if (!c) { toast('Choisissez une classe'); return; }
+    liste = students.filter(s => s.cls === c && s.detoure);
+  } else {
+    if (!detSel.size) { toast('Cochez au moins un élève'); return; }
+    liste = students.filter(s => detSel.has(s.id) && s.detoure);
+  }
+  liste.sort(parNom);
+  if (!liste.length) { toast('Aucune photo détourée pour ce choix. Lancez d’abord le détouré.'); return; }
+  fermerDetoures();
+  const v = document.createElement('div');
+  v.id = 'detView';
+  v.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:9999;overflow:auto;padding:12px;box-sizing:border-box';
+  v.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;padding:6px 0;border-bottom:2px solid #1e40af;z-index:1">
+      <strong>${liste.length} élève(s)</strong><button class="btn w" onclick="fermerDetoures()">✕ Fermer</button></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;font-weight:bold;margin:10px 0">
+      <div>AVANT (original)</div><div>APRÈS (détouré)</div></div>
+    <div id="detRows"></div>`;
+  document.body.appendChild(v);
+  const rows = $('#detRows');
+  for (let i = 0; i < liste.length; i++) {
+    const st = liste[i];
+    const r = await tx('photos', 'readonly', x => x.get(st.id));
+    if (!r || !r.taillee) continue;
+    let apres = '';
+    try { apres = URL.createObjectURL(await detourerBlob(r.taillee)); } catch (e) { apres = ''; }
+    const avant = URL.createObjectURL(r.taillee);
+    const div = document.createElement('div');
+    div.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;margin-bottom:12px;border-bottom:1px solid #e5e7eb;padding-bottom:8px';
+    div.innerHTML = `<img src="${avant}" style="width:100%;max-height:260px;object-fit:contain;background:#fff">`
+      + (apres ? `<img src="${apres}" style="width:100%;max-height:260px;object-fit:contain;background:#fff">` : '<div class="muted">Détouré introuvable</div>')
+      + `<div class="muted" style="grid-column:1/-1;text-align:center">${esc(st.num)} ${esc(st.nom)} ${esc(st.pre)} — ${esc(st.cls)}</div>`;
+    rows.appendChild(div);
+  }
 }
 function detPick(id) { detSel.has(id) ? detSel.delete(id) : detSel.add(id); renderDet(); }
 function detTout(mode) {
@@ -4012,7 +4093,7 @@ async function lancerDetouré(pred, label) {
   const liste = students.filter(s => s.file && pred(s));
   if (!liste.length) { toast(`Aucune photo enregistrée pour ${label}`); return; }
   detRunning = true;
-  let ok = 0, ko = 0;
+  let ok = 0, ko = 0, lastErr = '';
   try {
     for (let i = 0; i < liste.length; i++) {
       const st = liste[i];
@@ -4024,10 +4105,10 @@ async function lancerDetouré(pred, label) {
         await saveTo('Photos détourées', st.cls, st.file + '.png', blob);
         st.detoure = true;
         ok++;
-      } catch (e) { console.error(e); ko++; }
+      } catch (e) { console.error(e); ko++; lastErr = `${st.nom} ${st.pre} : ${e.message || e}`; }
     }
   } finally { detRunning = false; save(); }
-  $('#detMsg').textContent = `${ok} photo(s) détourée(s)` + (ko ? `, ${ko} en échec` : '');
+  $('#detMsg').textContent = `${ok} photo(s) détourée(s)` + (ko ? `, ${ko} en échec. Dernière erreur : ${lastErr}` : '');
   toast(`Détouré terminé : ${ok} réussie(s)` + (ko ? `, ${ko} en échec` : ''));
 }
 /* Restauration : retire le PNG détouré ; la photo taillée n'a jamais été modifiée */
@@ -4080,9 +4161,14 @@ async function detourerBlob(blob) {
   const bord = (x, y) => { const i = (y * w + x) * 4; R += px[i]; G += px[i + 1]; B += px[i + 2]; n++; };
   for (let x = 0; x < w; x++) { bord(x, 0); bord(x, h - 1); }
   for (let y = 0; y < h; y++) { bord(0, y); bord(w - 1, y); }
-  R /= n; G /= n; B /= n;
+  // Couleur du fond = médiane des bords (résiste mieux aux cheveux, épaules ou ombres sur les bords)
+  const med = arr => { arr.sort((a, b) => a - b); return arr[arr.length >> 1]; };
+  const rs = [], gs = [], bs = [];
+  for (let x = 0; x < w; x++) for (const y of [0, h - 1]) { const i = (y * w + x) * 4; rs.push(px[i]); gs.push(px[i + 1]); bs.push(px[i + 2]); }
+  for (let y = 0; y < h; y++) for (const x of [0, w - 1]) { const i = (y * w + x) * 4; rs.push(px[i]); gs.push(px[i + 1]); bs.push(px[i + 2]); }
+  R = med(rs); G = med(gs); B = med(bs);
   const dist = i => Math.hypot(px[i] - R, px[i + 1] - G, px[i + 2] - B);
-  const SEUIL = 40;
+  const SEUIL = 55;
   const fond = new Uint8Array(w * h);
   const pile = [];
   const essai = p => { if (!fond[p] && dist(p * 4) <= SEUIL) { fond[p] = 1; pile.push(p); } };
@@ -4095,7 +4181,10 @@ async function detourerBlob(blob) {
     if (y > 0) essai(p - w);
     if (y < h - 1) essai(p + w);
   }
-  for (let p = 0; p < w * h; p++) px[p * 4 + 3] = fond[p] ? 0 : 255;
+  let retires = 0;
+  for (let p = 0; p < w * h; p++) { px[p * 4 + 3] = fond[p] ? 0 : 255; if (fond[p]) retires++; }
+  if (retires < w * h * 0.02) throw new Error('fond non détecté (photo trop chargée ou fond non uni)');
+  if (retires > w * h * 0.98) throw new Error('détourage trop large : le sujet a été effacé (fond trop proche des vêtements)');
   g.putImageData(d, 0, 0);
   return new Promise(res => c.toBlob(res, 'image/png'));
 }
@@ -4108,11 +4197,11 @@ function toggleAff() {
 }
 function renderAff() {
   const pS = $('#affProm'), pv = pS.value;
-  pS.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
-  if (proms.includes(pv)) pS.value = pv;
+  pS.innerHTML = promsDe().map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
+  if (promsDe().includes(pv)) pS.value = pv;
   const prom = pS.value;
   const cS = $('#affCls'), cv = cS.value;
-  const cl = classes().filter(c => !prom || classProm[c] === prom);
+  const cl = classesDe().filter(c => !prom || classProm[c] === prom);
   cS.innerHTML = cl.map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">Aucune classe</option>';
   if (cl.includes(cv)) cS.value = cv;
   loadAff();
@@ -4152,11 +4241,11 @@ function toggleDl() {
 }
 function renderDl() {
   const pS = $('#dlProm'), pv = pS.value;
-  pS.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
-  if (proms.includes(pv)) pS.value = pv;
+  pS.innerHTML = promsDe().map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
+  if (promsDe().includes(pv)) pS.value = pv;
   const prom = pS.value;
   const cS = $('#dlCls'), cv = cS.value;
-  const cl = classes().filter(c => !prom || classProm[c] === prom);
+  const cl = classesDe().filter(c => !prom || classProm[c] === prom);
   cS.innerHTML = cl.map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">Aucune classe</option>';
   if (cl.includes(cv)) cS.value = cv;
 }
@@ -4371,10 +4460,10 @@ function renderTel() {
   $('#telPromBox').hidden = sc === 'college';
   $('#telClsBox').hidden = sc !== 'classe';
   const pS = $('#telProm'), pv = pS.value;
-  pS.innerHTML = proms.map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
-  if (proms.includes(pv)) pS.value = pv;
+  pS.innerHTML = promsDe().map(p => `<option>${esc(p)}</option>`).join('') || '<option value="">Aucune promotion</option>';
+  if (promsDe().includes(pv)) pS.value = pv;
   const cS = $('#telCls'), cv = cS.value;
-  const cl = classes().filter(c => !pS.value || classProm[c] === pS.value);
+  const cl = classesDe().filter(c => !pS.value || classProm[c] === pS.value);
   cS.innerHTML = cl.map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">Aucune classe</option>';
   if (cl.includes(cv)) cS.value = cv;
 }
